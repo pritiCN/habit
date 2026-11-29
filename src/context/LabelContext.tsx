@@ -2,12 +2,12 @@ import React, { createContext, ReactNode, useContext, useEffect, useState } from
 import { LabelType } from '../types/label';
 import { loadLabels, saveLabels } from '../storage/labelStorage';
 import { Labelset } from '../constants/labelset';
+import { useHabits } from './HabitsContext';
 
 const initialLabel: LabelType[] = Labelset
 // UI state for the label picker only (selection + editing).
 // Label data, loading and saving live in HabitsContext.
 type LabelContextType = {
-    // data (from HabitsContext)
     storedLabel: LabelType[];
     currentLabel: LabelType | undefined
     setCurrentLabel: (label: LabelType | undefined) => void
@@ -22,9 +22,7 @@ export function LabelProvider({children}: {children: ReactNode}) {
     const [storedLabel, setStoredLabel] = useState<LabelType[]>([])
     const [isLoaded, setIsLoaded] = useState(false);
     const [currentLabel, setCurrentLabel] = useState<LabelType | undefined>(undefined)
-    // const { labels, searchLabels, addLabel, updateLabel, deleteLabel: removeLabel } = useHabits()
-    // const [selectedIds, setSelectedIds] = useState<string[]>([])
-    // const [editingLabel, setEditingLabel] = useState<Label | null>(null)
+    const {storedHabits, updateHabit} = useHabits()
 
     useEffect(() => {
         (async () => {
@@ -43,31 +41,20 @@ export function LabelProvider({children}: {children: ReactNode}) {
     }
 
     const deleteLabel = (id: string) => {
+        storedHabits.map((habit) => {
+            const {labelIds} = habit;
+            if(habit.labelIds?.includes(id)) {
+                const updatedLabelIds = labelIds?.filter((l) => l !== id)
+                updateHabit({...habit, labelIds: updatedLabelIds})
+            }
+        })
+        
         setStoredLabel((prev) => prev.filter((l) => l.id !== id))
     }
 
     const addLabel = (label: LabelType) => {
         setStoredLabel((prev) => [...prev, label])
     }
-
-    // // Also clear the deleted label from the picker's UI state
-    // const deleteLabel = (id: string) => {
-    //     removeLabel(id)
-    //     setSelectedIds((prev) => prev.filter((x) => x !== id))
-    //     setEditingLabel((prev) => (prev?.id === id ? null : prev))
-    // }
-
-    // const toggleLabel = (id: string) => {
-    //     setSelectedIds((prev) =>
-    //         prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    //     )
-    // }
-
-    // const startEditing = (id: string) => {
-    //     setEditingLabel(labels.find((l) => l.id === id) ?? null)
-    // }
-
-    // const clearEditingLabel = () => setEditingLabel(null)
 
     return (
         <LabelContext.Provider value={{
@@ -77,14 +64,6 @@ export function LabelProvider({children}: {children: ReactNode}) {
             updateLabel,
             deleteLabel,
             addLabel,
-            // updateLabel,
-            // deleteLabel,
-            // selectedIds,
-            // setSelectedIds,
-            // toggleLabel,
-            // editingLabel,
-            // startEditing,
-            // clearEditingLabel
         }}>
             {children}
         </LabelContext.Provider>

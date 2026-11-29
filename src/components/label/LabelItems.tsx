@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { inputStyles } from '../../styles/input.styles'
 import { colors } from '../../styles/theme'
@@ -11,18 +11,32 @@ import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { RootStackParamList } from '../../types/navigation'
 import { useApp } from '../../context/appContext'
+import BackButton from '../BackButton'
 
 const LabelItems = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
     const [search, setSearch] = useState('')
     const {storedLabel, setCurrentLabel} = useLabel()
-    const {closeModal} = useApp();
+    const {closeModal, modalState, setSelectedLabel} = useApp();
     
     const filteredLabels = storedLabel.filter((item) => {
         return item.name.toLowerCase().includes(search.trim().toLowerCase())
     })
+    
+
+    useEffect(() => {
+        if(!modalState.currentModal) {
+            setSelectedLabel([])
+        }
+    }, [])
+    
     return (
         <View>
+            {
+                !modalState.currentModal && (
+                    <BackButton />
+                )
+            }
             <Text style={[common.heading, common.section]}>All Labels</Text>
             <View style={inputStyles.searchBar}>
                 <Ionicons name="search" size={18} color={colors.textMuted} />

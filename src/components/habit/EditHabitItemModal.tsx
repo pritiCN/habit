@@ -74,6 +74,21 @@ const EditHabitItemModal = () => {
           style={common.menuItem}
           onPress={() => {
             closeModal()
+            openModal('LabelPickerModal')
+          }}
+        >
+          <View style={common.rowIcon}>
+            <MaterialCommunityIcons name="tag-outline" size={22} color={colors.text} />
+          </View>
+          <Text style={common.bodyText}>Label</Text>
+        </TouchableOpacity>
+
+        <View style={common.divider} />
+
+        <TouchableOpacity
+          style={common.menuItem}
+          onPress={() => {
+            closeModal()
             navigation.navigate('HabitForm')
           }}
         >

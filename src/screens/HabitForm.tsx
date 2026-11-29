@@ -16,51 +16,58 @@ import { ColorsSet } from '../constants/colorset';
 import { IconsSet } from '../constants/iconset';
 import { useApp } from '../context/appContext';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { Labelset } from '../constants/labelset';
+import { IconComponent } from '../components/AppIcon';
+import { useLabel } from '../context/LabelContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HabitForm'>;
 
 const HabitForm = ({navigation}: Props) => {
-    const {selectedColor, setSelectedColor, selectedIcon, setSelectedIcon, getColor, openModal, modalState} = useApp()
+    const {selectedColor, setSelectedColor, selectedIcon, setSelectedIcon, getColor, openModal, selectedLabel, setSelectedLabel} = useApp()
     const {currentHabit, updateHabit, addHabit} = useHabits();
+    const {storedLabel} = useLabel();
     const hasHabit = currentHabit !== undefined 
     const [name, setName] = useState(currentHabit?.name ?? '');
     const [description, setDescription] = useState(currentHabit?.description ?? '')
     const habitColor = getColor(selectedColor)
-        // console.log(route);
         
-        const handleSave = () => {
-            const trimmed = name.trim();
-            if(trimmed === '') return;
-    
-            const newHabit: HabitType = {
-                id: currentHabit?.id ??  Date.now().toString(),
-                name: trimmed,
-                colorId: selectedColor,
-                description: description,
-                iconId: selectedIcon,
-                completedDates: currentHabit?.completedDates ??  [],
-                // labelIds: labelIds,
-                // frequency: selectedFrequecny,
-                // startDate: getStartDateMs(),
-                // reminder: reminder
-            }
-    
-            if(currentHabit) {
-                updateHabit(newHabit)
-            } else {
-                addHabit(newHabit)
-            }
-    
-            navigation.goBack()
+    const handleSave = () => {
+        const trimmed = name.trim();
+        if(trimmed === '') return;
+
+        const newHabit: HabitType = {
+            id: currentHabit?.id ??  Date.now().toString(),
+            name: trimmed,
+            colorId: selectedColor,
+            description: description,
+            iconId: selectedIcon,
+            completedDates: currentHabit?.completedDates ??  [],
+            labelIds: selectedLabel,
+            // frequency: selectedFrequecny,
+            // startDate: getStartDateMs(),
+            // reminder: reminder
         }
-        
-        useEffect(() => {
-            setSelectedColor(currentHabit?.colorId ?? ColorsSet[0].id)
-        },[currentHabit?.colorId])
+
+        if(currentHabit) {
+            updateHabit(newHabit)
+        } else {
+            addHabit(newHabit)
+        }
+
+        navigation.goBack()
+    }
     
-        useEffect(() => {
-            setSelectedIcon(currentHabit?.iconId ?? IconsSet[0].id)
-        }, [currentHabit?.iconId])
+    useEffect(() => {
+        setSelectedColor(currentHabit?.colorId ?? ColorsSet[0].id)
+    },[currentHabit?.colorId])
+
+    useEffect(() => {
+        setSelectedIcon(currentHabit?.iconId ?? IconsSet[0].id)
+    }, [currentHabit?.iconId])
+
+    useEffect(() => {
+        setSelectedLabel(currentHabit?.labelIds ?? [])
+    }, [currentHabit?.labelIds])
     
     return (
         <SafeAreaView style={common.screen}>
@@ -133,11 +140,12 @@ const HabitForm = ({navigation}: Props) => {
 
                         <View style={common.buttonRow}>
                             <View style={[common.chipWrap, common.rowMain]}>
-                                {/* {
-                                    selectedLabels.length === 0 ? (
+                                {
+                                    selectedLabel.length === 0 ? (
                                         <Text style={common.subtitle}>Organize your habit with labels</Text>
                                     ) : (
-                                        selectedLabels.map((label) => {
+                                        selectedLabel.map((item) => {
+                                            const label = storedLabel.filter((l) => l.id === item)[0]                                                                                        
                                             const labelColor = getColor(label.colorId)
                                             return (
                                                 <View key={label.id} style={[common.chip, {backgroundColor: `${labelColor}1A`}]}>
@@ -145,7 +153,9 @@ const HabitForm = ({navigation}: Props) => {
                                                     <Text style={[common.chipText, {color: labelColor}]}>{label.name}</Text>
                                                     <TouchableOpacity
                                                         hitSlop={8}
-                                                        onPress={() => setLabelIds(labelIds.filter((i) => i !== label.id))}
+                                                        onPress={() => 
+                                                             setSelectedLabel(selectedLabel.filter((id) => id !== label.id))
+                                                        }
                                                     >
                                                         <Ionicons name="close" size={16} color={labelColor} />
                                                     </TouchableOpacity>
@@ -153,7 +163,7 @@ const HabitForm = ({navigation}: Props) => {
                                             )
                                         })
                                     )
-                                } */}
+                                }
                             </View>
                             <TouchableOpacity
                                 style={[
@@ -164,8 +174,7 @@ const HabitForm = ({navigation}: Props) => {
                             >
                                 <Ionicons name="add" size={16} color={habitColor} />
                                 <Text style={[common.chipText, {color: habitColor}]}>
-                                    Add Labels
-                                    {/* {selectedLabels.length === 0 ? 'Add Labels' : 'Edit Labels'} */}
+                                    {selectedLabel.length === 0 ? 'Add Labels' : 'Edit Labels'}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -175,7 +184,7 @@ const HabitForm = ({navigation}: Props) => {
                         <TouchableOpacity
                             style={[
                                 common.button, common.buttonLg, 
-                                // {backgroundColor: habitColor}
+                                {backgroundColor: habitColor}
                             ]}
                             onPress={handleSave}
                         >
