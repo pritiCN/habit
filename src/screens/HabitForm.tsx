@@ -34,9 +34,11 @@ const HabitForm = ({navigation}: Props) => {
         selectedLabel, 
         setSelectedLabel, 
         selectedFrequency, 
-        setSelectedFrequency
+        setSelectedFrequency,
+        selectedReminder,
+        setSelectedReminder
     } = useApp()
-    const {currentHabit, updateHabit, addHabit, getFrequencyMessage} = useHabits();
+    const {currentHabit, updateHabit, addHabit, getFrequencyMessage, to12Hour} = useHabits();
     const {storedLabel} = useLabel();
     const hasHabit = currentHabit !== undefined 
     const [name, setName] = useState(currentHabit?.name ?? '');
@@ -58,7 +60,7 @@ const HabitForm = ({navigation}: Props) => {
             labelIds: selectedLabel,
             frequency: selectedFrequency,
             // startDate: getStartDateMs(),
-            // reminder: reminder
+            reminder: selectedReminder
         }
 
         if(frequencyMessage.isEmpty) return;
@@ -88,6 +90,10 @@ const HabitForm = ({navigation}: Props) => {
     useEffect(() => {
         setSelectedFrequency(currentHabit?.frequency ?? { type: 'daily' })
     }, [currentHabit?.frequency])
+
+    useEffect(() => {
+        setSelectedReminder(currentHabit?.reminder ?? { status: false })
+    }, [currentHabit?.reminder])    
     
     return (
         <SafeAreaView style={common.screen}>
@@ -230,30 +236,26 @@ const HabitForm = ({navigation}: Props) => {
                                 <Text style={[common.label, common.rowTitle]}>Reminder</Text>
                                 <TouchableOpacity
                                     style={common.valueField}
-                                    // disabled={!reminder.status}
-                                    // onPress={() => setTimepickerVisibility(true)}
+                                    disabled={!selectedReminder.status}
+                                    onPress={() => openModal('TimePicker')}
                                 >
-                                    {/* {
-                                        reminder.status ? (() => {
-                                            const t = to12Hour(reminder.time)
+                                    {
+                                        selectedReminder.status ? (() => {
+                                            const t = to12Hour(selectedReminder.time)
                                             return <Text style={common.valueText}>{`${t.hour}:${t.minute} ${t.period}`}</Text>
                                         })() : (
                                             <Text style={[common.valueText, common.textRegular]}>Off</Text>
                                         )
-                                    } */}
+                                    }
                                 </TouchableOpacity>
                             </View>
                             <View style={common.alignTop}>
-                                <Toggle
-                                    // value={reminder.status}
-                                    // onValueChange={(value) => setReminder({...reminder, status: value})}
-                                    // activeColor={habitColor}
-                                />
+                                <Toggle />
                             </View>
                             <TouchableOpacity
                                 hitSlop={8}
-                                // disabled={!reminder.status}
-                                // onPress={() => setTimepickerVisibility(true)}
+                                disabled={!selectedReminder.status}
+                                onPress={() => openModal('TimePicker')}
                             >
                                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                             </TouchableOpacity>

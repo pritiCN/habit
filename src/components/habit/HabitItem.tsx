@@ -14,7 +14,7 @@ import { IconsSet } from '../../constants/iconset'
 const HabitItem = ({habitData}: {
     habitData: HabitType
 }) => {
-    const {getColor, openModal, setSelectedColor, setSelectedIcon, setSelectedLabel, setSelectedFrequency} = useApp();
+    const {getColor, openModal, setSelectedColor, setSelectedIcon, setSelectedLabel, setSelectedFrequency, setSelectedReminder} = useApp();
     const {completeToday, isDoneCurrentHabit, setCurrentHabit} = useHabits()
     const habitColor = getColor(habitData.colorId ?? '');
     const isHabitDone = isDoneCurrentHabit(new Date, habitData.completedDates ?? [])
@@ -42,6 +42,7 @@ const HabitItem = ({habitData}: {
                         setSelectedIcon(habitData.iconId ?? IconsSet[0].id)
                         setSelectedLabel(habitData.labelIds ?? [])
                         setSelectedFrequency(habitData.frequency ?? {type: 'daily'})
+                        setSelectedReminder(habitData.reminder ?? {status: false})
                         openModal('EditHabitItemModal')
                     }}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

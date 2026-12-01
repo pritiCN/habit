@@ -1,6 +1,6 @@
 export type Reminder = {
     status: boolean;
-    time: string;
+    time?: string;
 }
 
 export type FrequecnyType = {

@@ -18,7 +18,7 @@ import FrequencyPickerModal from '../frequency/FrequencyPickerModal'
 import StartDateModal from '../StartDateModal'
 import CalenderPicker from '../frequency/CalenderPicker'
 import { FrequencyDaysSet, StartOptions } from '../../constants/frequencyTypeSet'
-import TimePicker from '../picker/TimePicker'
+import TimePicker from '../modal/TimePicker'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { IconComponent, iconSet } from '../AppIcon'
 import { HabitType } from '../../types/habit'

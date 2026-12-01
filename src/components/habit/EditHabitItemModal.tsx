@@ -104,6 +104,21 @@ const EditHabitItemModal = () => {
           style={common.menuItem}
           onPress={() => {
             closeModal()
+            openModal('TimePicker')
+          }}
+        >
+          <View style={common.rowIcon}>
+            <Ionicons name="notifications-outline" size={22} color={colors.text} />
+          </View>
+          <Text style={common.bodyText}>Reminder</Text>
+        </TouchableOpacity>
+
+        <View style={common.divider} />
+
+        <TouchableOpacity
+          style={common.menuItem}
+          onPress={() => {
+            closeModal()
             navigation.navigate('HabitForm')
           }}
         >

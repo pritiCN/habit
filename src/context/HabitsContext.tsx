@@ -18,9 +18,9 @@ type HabitsContextType = {
     updateHabit: (habit: HabitType) => void;
     deleteHabit: (id: string) => void;
     getFrequencyMessage: () => { text: string; isEmpty: boolean };
+    to12Hour: (time?: string) => { hour: string; minute: string; period: string }
     // toMilliSec: (date: string) => number
     // milliSecToSring: (date: number) => string
-    // to12Hour: (time: string) => { hour: string; minute: string; period: string }
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -122,15 +122,18 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     //     return `${year}-${month}-${day}`
     // }
 
-    // const to12Hour = (time: string) => {
-    //     const [h, m] = time.split(':').map(Number);
-        
-    //     return {
-    //         hour: String(h % 12 || 12).padStart(2, '0'),
-    //         minute: String(m).padStart(2, '0'),
-    //         period: h >= 12  ? 'PM' : 'AM'
-    //     }
-    // }
+    const to12Hour = (time?: string) => {
+        const now = new Date();
+        const [h, m] = time
+            ? time.split(':').map(Number)
+            : [now.getHours(), now.getMinutes()];
+
+        return {
+            hour: String(h % 12 || 12).padStart(2, '0'),
+            minute: String(m).padStart(2, '0'),
+            period: h >= 12  ? 'PM' : 'AM'
+        }
+    }
     
     return (
         <HabitsContext.Provider value={{
@@ -142,10 +145,10 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
             addHabit, 
             updateHabit, 
             deleteHabit,
-            getFrequencyMessage
+            getFrequencyMessage,
+            to12Hour,
             // toMilliSec,
             // milliSecToSring,
-            // to12Hour,
         }}>
             {children}
         </HabitsContext.Provider>
