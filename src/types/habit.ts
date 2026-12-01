@@ -3,7 +3,7 @@ export type Reminder = {
     time: string;
 }
 
-export type Frequecny = {
+export type FrequecnyType = {
     type: string
     days?: string[]
     dates?: number[]
@@ -17,7 +17,7 @@ export type HabitType = {
     description?: string;
     completedDates?: number[]
     labelIds?: string[]
-    frequency?: Frequecny
+    frequency?: FrequecnyType
     reminder?: Reminder
     startDate?: number
 };

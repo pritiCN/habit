@@ -1,5 +1,6 @@
 import React, { createContext, ReactNode, useContext, useState } from 'react'
 import { ColorsSet } from '../constants/colorset'
+import { FrequecnyType } from '../types/habit'
 
 type modalType = {
     currentModal: string
@@ -18,6 +19,8 @@ type AppContextType = {
     selectedIcon: string
     selectedLabel: string[]
     setSelectedLabel: (label: string[]) => void
+    selectedFrequency: FrequecnyType
+    setSelectedFrequency: (t: FrequecnyType) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -27,6 +30,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [selectedColor, setSelectedColor] = useState<string>('')
     const [selectedIcon, setSelectedIcon] = useState<string>('')
     const [selectedLabel, setSelectedLabel] = useState<string[]>([])
+    const [selectedFrequency, setSelectedFrequency] = useState<FrequecnyType>({type: 'daily'})
 
     const getColor = (colorId: string, text?: boolean) => {
         const colorObj = ColorsSet.find((c) => c.id === colorId);
@@ -63,7 +67,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setSelectedIcon,
             selectedIcon,
             selectedLabel,
-            setSelectedLabel
+            setSelectedLabel,
+            selectedFrequency,
+            setSelectedFrequency
         }}>
             {children}
         </AppContext.Provider>

@@ -89,6 +89,21 @@ const EditHabitItemModal = () => {
           style={common.menuItem}
           onPress={() => {
             closeModal()
+            openModal('FrequencyPickerModal')
+          }}
+        >
+          <View style={common.rowIcon}>
+            <MaterialCommunityIcons name="calendar-clock-outline" size={22} color={colors.text} />
+          </View>
+          <Text style={common.bodyText}>Frequency</Text>
+        </TouchableOpacity>
+
+        <View style={common.divider} />
+
+        <TouchableOpacity
+          style={common.menuItem}
+          onPress={() => {
+            closeModal()
             navigation.navigate('HabitForm')
           }}
         >

@@ -8,6 +8,7 @@ import ColorsModal from './modal/ColorsModal'
 import IconsModal from './modal/IconsModal'
 import EditLabelModal from './label/EditLabelModal'
 import LabelPickerModal from './label/LabelPickerModal'
+import FrequencyPickerModal from './frequency/FrequencyPickerModal'
 
 const AllModals = () => {
   const insets = useSafeAreaInsets()
@@ -40,6 +41,8 @@ const AllModals = () => {
               { currentModal === 'EditLabelModal' && <EditLabelModal />}
 
               { currentModal === 'LabelPickerModal' && <LabelPickerModal />}
+
+              { currentModal === 'FrequencyPickerModal' && <FrequencyPickerModal />}
             </ScrollView>
         </View>
       </View>

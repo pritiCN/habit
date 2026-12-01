@@ -5,7 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import { StartOptions } from '../constants/frequencyTypeSet'
 import { common } from '../styles/common'
 import { colors } from '../styles/theme'
-import OptionRow from './OptionRow'
+import OptionRow from './frequency/FrequencyTypeOptions'
 
 const StartDateModal = ({onclose, selected, onSelect}: {
     onclose: ()=> void

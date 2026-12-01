@@ -1,64 +1,59 @@
 import React from 'react'
-import { Modal, Text, TouchableOpacity, View } from 'react-native'
-import { Calendar } from 'react-native-calendars'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { View } from 'react-native'
+import { Calendar, DateData } from 'react-native-calendars'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import { common } from '../../styles/common'
 import { colors } from '../../styles/theme'
+import { useApp } from '../../context/appContext'
 
-const CalenderPicker = ({selected, onclose, onSelect}: {
-    selected?: string
-    onclose: ()=> void
-    onSelect: (date: string) => void
-}) => {
-  const insets = useSafeAreaInsets()
-  return (
-    <Modal
-        animationType="slide"
-        transparent={true}
-        onRequestClose={onclose}
-    >
-        <View style={[common.sheetOverlay, { paddingBottom: insets.bottom, paddingTop: insets.top }]}>
-            <View style={[common.panel, common.sheet]}>
-                <View style={common.sheetHandle} />
+const CalenderPicker = () => {
+    const {selectedFrequency, setSelectedFrequency} = useApp()
+    const dates = selectedFrequency.dates ?? [];
 
-                <View style={[common.buttonRow, common.section]}>
-                    <View style={common.rowMain}>
-                        <Text style={[common.heading, common.rowTitle]}>Choose a date</Text>
-                        <Text style={common.subtitle}>Select the date you want to start this habit.</Text>
-                    </View>
-                    <TouchableOpacity style={common.iconButton} onPress={onclose}>
-                        <Ionicons name="close" size={20} color={colors.text} />
-                    </TouchableOpacity>
-                </View>
+    const toggleDate = (day: DateData) => {
+        setSelectedFrequency({
+            ...selectedFrequency,
+            dates: dates.includes(day.timestamp)
+                ? dates.filter((d) => d !== day.timestamp)
+                : [...dates, day.timestamp]
+        })
+    }
+    // turn [timestamp, timestamp] into { '2026-12-01': { selected: true }, ... }
+    const markedDates: Record<string, { selected: boolean }> = {}
+    dates.forEach((ms) => {
+        const key = new Date(ms).toISOString().split('T')[0]
+        markedDates[key] = { selected: true }
+    })
+    
+    return (
+        <>
+            <View style={common.sheetHandle} />
 
-                <Calendar
-                    minDate={new Date().toISOString().split('T')[0]}
-                    onDayPress={(day) => onSelect(day.dateString)}
-                    markedDates={selected ? { [selected]: { selected: true } } : {}}
-                    renderArrow={(direction) => (
-                        <Ionicons
-                            name={direction === 'left' ? 'chevron-back' : 'chevron-forward'}
-                            size={20}
-                            color={colors.text}
-                        />
-                    )}
-                    theme={{
-                        calendarBackground: colors.surface,
-                        monthTextColor: colors.text,
-                        textMonthFontWeight: '700',
-                        textSectionTitleColor: colors.textMuted,
-                        dayTextColor: colors.text,
-                        textDisabledColor: colors.border,
-                        todayTextColor: colors.primary,
-                        selectedDayBackgroundColor: colors.primary,
-                        selectedDayTextColor: colors.onPrimary,
-                    }}
-                />
-            </View>
-        </View>
-    </Modal>
-  )
+            <Calendar
+                minDate={new Date().toISOString().split('T')[0]}
+                onDayPress={toggleDate}
+                markedDates={markedDates}
+                renderArrow={(direction) => (
+                    <Ionicons
+                        name={direction === 'left' ? 'chevron-back' : 'chevron-forward'}
+                        size={20}
+                        color={colors.text}
+                    />
+                )}
+                theme={{
+                    calendarBackground: colors.surface,
+                    monthTextColor: colors.text,
+                    textMonthFontWeight: '700',
+                    textSectionTitleColor: colors.textMuted,
+                    dayTextColor: colors.text,
+                    textDisabledColor: colors.border,
+                    todayTextColor: colors.primary,
+                    selectedDayBackgroundColor: colors.primary,
+                    selectedDayTextColor: colors.onPrimary,
+                }}
+            />
+        </>
+    )
 }
 
 export default CalenderPicker

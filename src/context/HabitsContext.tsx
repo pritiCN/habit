@@ -3,10 +3,8 @@ import { loadHabits, saveHabits } from "../storage/habitStorage";
 import { getTodayMillis } from "../utils/date";
 import { HabitType } from "../types/habit";
 import { HabitsSet } from "../constants/habitSet";
-import { ColorsSet } from "../constants/colorset";
-// import { Label } from "../types/label";
-// import { Labels } from "../constants/labelset";
 import { useApp } from "./appContext";
+import { FrequencyDaysSet } from "../constants/frequencyTypeSet";
 
 const initialHabits: HabitType[] = HabitsSet;
 
@@ -19,15 +17,10 @@ type HabitsContextType = {
     addHabit: (habit: HabitType) => void;
     updateHabit: (habit: HabitType) => void;
     deleteHabit: (id: string) => void;
+    getFrequencyMessage: () => { text: string; isEmpty: boolean };
     // toMilliSec: (date: string) => number
     // milliSecToSring: (date: number) => string
     // to12Hour: (time: string) => { hour: string; minute: string; period: string }
-    // // labels (single source of truth, persisted to storage)
-    // labels: Label[]
-    // searchLabels: (query: string) => Label[]
-    // addLabel: (label: Label) => void
-    // updateLabel: (label: Label) => void
-    // deleteLabel: (id: string) => void
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -35,10 +28,8 @@ const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
 export function HabitsProvider({ children }: { children: ReactNode }) {
     const [storedHabits, setStoredHabits] = useState<HabitType[]>([]);
     const [isLoaded, setIsLoaded] = useState(false);
-    const {getDateMillis} = useApp()
+    const {getDateMillis, selectedFrequency} = useApp()
     const [currentHabit, setCurrentHabit] = useState<HabitType | undefined>(undefined)
-    // const [labels, setLabels] = useState<Label[]>([])
-    // const [isLabelsLoaded, setIsLabelsLoaded] = useState(false)
 
     useEffect(() => {
         (async ()=> {
@@ -90,28 +81,33 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
         setStoredHabits((prev) => prev.filter((h) => h.id !== habitId))
     }
 
-    // useEffect(() => {
-    //     if (isLabelsLoaded) {
-    //         saveLabels(labels)
-    //     }
-    // }, [labels, isLabelsLoaded])
+    const getFrequencyMessage = () => {
+        const {type, days, dates} = selectedFrequency;
+        
+        switch (type) {
+            case 'daily':
+                return { text: 'Every day', isEmpty: false };
+            case 'weekly':{
+                const selectedDays = FrequencyDaysSet
+                    .filter((d) => days?.includes(d.id))
+                    .map((d) => d.short)
+                    .join(',')
 
-    // const searchLabels = (query: string) => {
-    //     const q = query.trim().toLowerCase();
-    //     return labels.filter((label) => label.name.toLowerCase().includes(q))
-    // }
+                return selectedDays
+                    ? { text: `Every ${selectedDays}`, isEmpty: false }
+                    : { text: 'Please select at least one day', isEmpty: true };
+            }
 
-    // const addLabel = (label: Label) => {
-    //     setLabels((prev) => [...prev, label])
-    // }
-
-    // const updateLabel = (updated: Label) => {
-    //     setLabels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
-    // }
-
-    // const deleteLabel = (id: string) => {
-    //     setLabels((prev) => prev.filter((l) => l.id !== id))
-    // }
+            case 'custom': {
+                const count = dates?.length ?? 0
+                return count
+                    ? { text: `${count} ${count === 1 ? 'date' : 'dates'} selected`, isEmpty: false }
+                    : { text: 'Please select at least one date', isEmpty: true };
+            }
+            default:
+                return { text: 'Frequency not set. Tap to choose how often', isEmpty: true };
+        }
+    }
 
     // const toMilliSec = (date: string) => {
     //     const [year, month, day] = date.split('-').map(Number)
@@ -146,14 +142,10 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
             addHabit, 
             updateHabit, 
             deleteHabit,
+            getFrequencyMessage
             // toMilliSec,
             // milliSecToSring,
             // to12Hour,
-            // labels,
-            // searchLabels,
-            // addLabel,
-            // updateLabel,
-            // deleteLabel
         }}>
             {children}
         </HabitsContext.Provider>

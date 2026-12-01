@@ -19,17 +19,30 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Labelset } from '../constants/labelset';
 import { IconComponent } from '../components/AppIcon';
 import { useLabel } from '../context/LabelContext';
+import Toggle from '../components/Toggle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HabitForm'>;
 
 const HabitForm = ({navigation}: Props) => {
-    const {selectedColor, setSelectedColor, selectedIcon, setSelectedIcon, getColor, openModal, selectedLabel, setSelectedLabel} = useApp()
-    const {currentHabit, updateHabit, addHabit} = useHabits();
+    const {
+        selectedColor, 
+        setSelectedColor, 
+        selectedIcon, 
+        setSelectedIcon, 
+        getColor, 
+        openModal, 
+        selectedLabel, 
+        setSelectedLabel, 
+        selectedFrequency, 
+        setSelectedFrequency
+    } = useApp()
+    const {currentHabit, updateHabit, addHabit, getFrequencyMessage} = useHabits();
     const {storedLabel} = useLabel();
     const hasHabit = currentHabit !== undefined 
     const [name, setName] = useState(currentHabit?.name ?? '');
     const [description, setDescription] = useState(currentHabit?.description ?? '')
     const habitColor = getColor(selectedColor)
+    const frequencyMessage = getFrequencyMessage()
         
     const handleSave = () => {
         const trimmed = name.trim();
@@ -43,10 +56,13 @@ const HabitForm = ({navigation}: Props) => {
             iconId: selectedIcon,
             completedDates: currentHabit?.completedDates ??  [],
             labelIds: selectedLabel,
-            // frequency: selectedFrequecny,
+            frequency: selectedFrequency,
             // startDate: getStartDateMs(),
             // reminder: reminder
         }
+
+        if(frequencyMessage.isEmpty) return;
+        
 
         if(currentHabit) {
             updateHabit(newHabit)
@@ -68,6 +84,10 @@ const HabitForm = ({navigation}: Props) => {
     useEffect(() => {
         setSelectedLabel(currentHabit?.labelIds ?? [])
     }, [currentHabit?.labelIds])
+
+    useEffect(() => {
+        setSelectedFrequency(currentHabit?.frequency ?? { type: 'daily' })
+    }, [currentHabit?.frequency])
     
     return (
         <SafeAreaView style={common.screen}>
@@ -176,6 +196,66 @@ const HabitForm = ({navigation}: Props) => {
                                 <Text style={[common.chipText, {color: habitColor}]}>
                                     {selectedLabel.length === 0 ? 'Add Labels' : 'Edit Labels'}
                                 </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    {/* Frequency */}
+
+                    <TouchableOpacity style={[common.panel, styles.fieldGroup]} 
+                        onPress={() => openModal('FrequencyPickerModal')}
+                        >
+                        <View style={common.buttonRow}>
+                            <View style={[common.rowIcon, common.alignTop]}>
+                                <MaterialCommunityIcons name="calendar-clock-outline" size={22} color={colors.text} />
+                            </View>
+                            <View style={common.rowMain}>
+                                <Text style={[common.label, common.rowTitle]}>Frequency</Text>
+                                <Text style={[common.subtitle, frequencyMessage.isEmpty && common.textDanger]}>
+                                    {frequencyMessage.text}
+                                </Text>
+                            </View>
+                            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                        </View>
+                    </TouchableOpacity>
+
+                    {/* Reminder */}
+
+                    <View style={[common.panel, styles.fieldGroup]}>
+                        <View style={common.buttonRow}>
+                            <View style={[common.rowIcon, common.alignTop]}>
+                                <Ionicons name="notifications-outline" size={22} color={colors.text} />
+                            </View>
+                            <View style={common.rowMain}>
+                                <Text style={[common.label, common.rowTitle]}>Reminder</Text>
+                                <TouchableOpacity
+                                    style={common.valueField}
+                                    // disabled={!reminder.status}
+                                    // onPress={() => setTimepickerVisibility(true)}
+                                >
+                                    {/* {
+                                        reminder.status ? (() => {
+                                            const t = to12Hour(reminder.time)
+                                            return <Text style={common.valueText}>{`${t.hour}:${t.minute} ${t.period}`}</Text>
+                                        })() : (
+                                            <Text style={[common.valueText, common.textRegular]}>Off</Text>
+                                        )
+                                    } */}
+                                </TouchableOpacity>
+                            </View>
+                            <View style={common.alignTop}>
+                                <Toggle
+                                    // value={reminder.status}
+                                    // onValueChange={(value) => setReminder({...reminder, status: value})}
+                                    // activeColor={habitColor}
+                                />
+                            </View>
+                            <TouchableOpacity
+                                hitSlop={8}
+                                // disabled={!reminder.status}
+                                // onPress={() => setTimepickerVisibility(true)}
+                            >
+                                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                             </TouchableOpacity>
                         </View>
                     </View>
