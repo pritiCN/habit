@@ -5,9 +5,10 @@ import { common } from '../../styles/common'
 import { colors } from '../../styles/theme'
 import { useHabits } from '../../context/HabitsContext'
 import { useApp } from '../../context/appContext'
-import FrequencyTypeOptions from './FrequencyTypeOptions'
-import DayPicker from './DayPicker'
-import CalenderPicker from './CalenderPicker'
+import OptionsRow from './OptionsRow'
+import DayPicker from '../picker/DayPicker'
+import CalenderPicker from '../picker/CalenderPicker'
+import { FrequencyTypeSet } from '../../constants/frequencyTypeSet'
 
 const FrequencyPickerModal = () => {    
     const {closeModal, selectedFrequency, modalState} = useApp();
@@ -53,7 +54,7 @@ const FrequencyPickerModal = () => {
                 <Text style={common.subtitle}>How often do you want to do this habit?</Text>
             </View>
 
-            <FrequencyTypeOptions />
+            <OptionsRow optionsData={FrequencyTypeSet} />
             { selectedFrequency.type === 'weekly' && <DayPicker /> }
             
             { selectedFrequency.type === 'custom' && <CalenderPicker /> }

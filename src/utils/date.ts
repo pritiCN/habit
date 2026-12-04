@@ -1,5 +1,35 @@
-export function getTodayMillis(): number {
-    const d = new Date()
+export function getDateMillis(date: Date): number {
+    const d = new Date(date)
     d.setHours(0, 0, 0, 0)
     return d.getTime();
+}
+
+export function getDayStatus(date: number): string {
+    const today = getDateMillis(new Date)
+    const tomorrowDate = new Date(today);
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1)
+    const tomorrow = tomorrowDate.getTime()   
+
+    if(today === date) return 'today'
+    if(tomorrow === date) return 'tomorrow'
+    return 'custom'
+}
+
+// 'today' | 'tomorrow' → that day at 00:00 in ms
+export function startOptionToMillis(id: string): number {
+    const d = new Date()
+
+    if (id === 'tomorrow') d.setDate(d.getDate() + 1)    
+    if (id === 'custom') d.setDate(d.getDate() + 2)
+        
+    d.setHours(0, 0, 0, 0)
+    return d.getTime()
+}
+
+export function milliSecToSring(date: number):string {
+    const d = new Date(date)
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
 }

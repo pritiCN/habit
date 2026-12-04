@@ -10,12 +10,14 @@ import { colors } from '../../styles/theme'
 import { useLabel } from '../../context/LabelContext'
 import { ColorsSet } from '../../constants/colorset'
 import { IconsSet } from '../../constants/iconset'
+import { useHabits } from '../../context/HabitsContext'
 
 const LabelItem = ({labelData}: {
     labelData: LabelType
 }) => {
     const {getColor, openModal, setSelectedColor, setSelectedIcon, modalState, selectedLabel, setSelectedLabel} = useApp()
     const {setCurrentLabel} = useLabel();
+    const {setCurrentHabit} = useHabits();
     const colorCode = getColor(labelData.colorId)
     
     const toggleSelect = (id: string) => {
@@ -36,8 +38,7 @@ const LabelItem = ({labelData}: {
                 isSelected && styles.chipSelected,
             ]}
             onPress={() => toggleSelect(labelData.id)}
-            // onLongPress={() => SetActionLabel(label.id)}
-            >
+        >
             <IconComponent  icon={labelData.iconId} color={colorCode}/>
             <Text style={[styles.chipText, { color: getColor(labelData.colorId, true) }]}>{labelData.name}</Text>
             {
@@ -47,13 +48,12 @@ const LabelItem = ({labelData}: {
                     </View>
                 )
             }
-            {/* {isSelected && (
-            )} */}
             {
                 modalState.currentModal !== "LabelPickerModal" && (
                     <TouchableOpacity
                         style={[common.iconButton, common.iconButtonPlain]}
                         onPress={() => {
+                            setCurrentHabit(undefined)
                             setCurrentLabel(labelData)
                             setSelectedColor(labelData.colorId ?? ColorsSet[0].id)
                             setSelectedIcon(labelData.iconId ?? IconsSet[0].id)

@@ -1,12 +1,8 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import React from 'react'
-import { SafeAreaView, ScrollView, Text, View } from 'react-native'
-import { RootStackParamList } from '../types/navigation'
+import { SafeAreaView, ScrollView } from 'react-native'
 import LabelItems from '../components/label/LabelItems'
 import { common } from '../styles/common'
 import { styles } from '../styles/form.styles'
-
-type Props = NativeStackScreenProps<RootStackParamList, 'Label'>
 
 const Label = () => {
   return (

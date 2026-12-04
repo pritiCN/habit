@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, ScrollView, Text, View } from 'react-native'
+import { Modal, ScrollView, View } from 'react-native'
 import { useApp } from '../context/appContext'
 import { common } from '../styles/common'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,6 +10,7 @@ import EditLabelModal from './label/EditLabelModal'
 import LabelPickerModal from './label/LabelPickerModal'
 import FrequencyPickerModal from './frequency/FrequencyPickerModal'
 import TimePicker from './modal/TimePicker'
+import StartDateModal from './modal/StartDateModal'
 
 const AllModals = () => {
   const insets = useSafeAreaInsets()
@@ -46,6 +47,8 @@ const AllModals = () => {
               { currentModal === 'FrequencyPickerModal' && <FrequencyPickerModal />}
 
               { currentModal === 'TimePicker' && <TimePicker />}
+
+              { currentModal === 'StartDateModal' && <StartDateModal />}
             </ScrollView>
         </View>
       </View>

@@ -10,12 +10,14 @@ import { useHabits } from '../../context/HabitsContext'
 import { colors } from '../../styles/theme'
 import { ColorsSet } from '../../constants/colorset'
 import { IconsSet } from '../../constants/iconset'
+import { useLabel } from '../../context/LabelContext'
 
 const HabitItem = ({habitData}: {
     habitData: HabitType
 }) => {
     const {getColor, openModal, setSelectedColor, setSelectedIcon, setSelectedLabel, setSelectedFrequency, setSelectedReminder} = useApp();
     const {completeToday, isDoneCurrentHabit, setCurrentHabit} = useHabits()
+    const {setCurrentLabel} = useLabel()
     const habitColor = getColor(habitData.colorId ?? '');
     const isHabitDone = isDoneCurrentHabit(new Date, habitData.completedDates ?? [])
     
@@ -37,6 +39,7 @@ const HabitItem = ({habitData}: {
                 <TouchableOpacity
                     style={[common.iconButton, common.iconButtonPlain]}
                     onPress={() => {
+                        setCurrentLabel(undefined)
                         setCurrentHabit(habitData)
                         setSelectedColor(habitData.colorId ?? ColorsSet[0].id)
                         setSelectedIcon(habitData.iconId ?? IconsSet[0].id)

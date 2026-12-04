@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { loadHabits, saveHabits } from "../storage/habitStorage";
-import { getTodayMillis } from "../utils/date";
+import { getDateMillis } from "../utils/date";
 import { HabitType } from "../types/habit";
 import { HabitsSet } from "../constants/habitSet";
 import { useApp } from "./appContext";
@@ -19,8 +19,6 @@ type HabitsContextType = {
     deleteHabit: (id: string) => void;
     getFrequencyMessage: () => { text: string; isEmpty: boolean };
     to12Hour: (time?: string) => { hour: string; minute: string; period: string }
-    // toMilliSec: (date: string) => number
-    // milliSecToSring: (date: number) => string
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -28,7 +26,7 @@ const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
 export function HabitsProvider({ children }: { children: ReactNode }) {
     const [storedHabits, setStoredHabits] = useState<HabitType[]>([]);
     const [isLoaded, setIsLoaded] = useState(false);
-    const {getDateMillis, selectedFrequency} = useApp()
+    const {selectedFrequency} = useApp()
     const [currentHabit, setCurrentHabit] = useState<HabitType | undefined>(undefined)
 
     useEffect(() => {
@@ -109,18 +107,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
         }
     }
 
-    // const toMilliSec = (date: string) => {
-    //     const [year, month, day] = date.split('-').map(Number)
-    //     return new Date(year, month - 1, day).getTime()
-    // }
-
-    // const milliSecToSring = (date: number) => {
-    //     const d = new Date(date)
-    //     const year = d.getFullYear()
-    //     const month = String(d.getMonth() + 1).padStart(2, '0')
-    //     const day = String(d.getDate()).padStart(2, '0')
-    //     return `${year}-${month}-${day}`
-    // }
 
     const to12Hour = (time?: string) => {
         const now = new Date();
@@ -147,8 +133,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
             deleteHabit,
             getFrequencyMessage,
             to12Hour,
-            // toMilliSec,
-            // milliSecToSring,
         }}>
             {children}
         </HabitsContext.Provider>

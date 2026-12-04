@@ -15,7 +15,7 @@ const IconsModal = () => {
   const {closeModal, getColor, modalState, selectedColor, setSelectedIcon, selectedIcon,} = useApp();
   const { currentHabit, setCurrentHabit, updateHabit} = useHabits()
   const {currentLabel, updateLabel, setCurrentLabel} = useLabel()
-  const colorCode = getColor(selectedColor || '#000');
+  const colorCode = getColor(selectedColor);
   const [search, setSearch] = useState('')
 
   const filteredIcon = IconsSet.filter((icon) => {

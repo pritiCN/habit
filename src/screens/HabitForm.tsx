@@ -16,10 +16,10 @@ import { ColorsSet } from '../constants/colorset';
 import { IconsSet } from '../constants/iconset';
 import { useApp } from '../context/appContext';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Labelset } from '../constants/labelset';
 import { IconComponent } from '../components/AppIcon';
 import { useLabel } from '../context/LabelContext';
 import Toggle from '../components/Toggle';
+import { getDateMillis, milliSecToSring } from '../utils/date';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HabitForm'>;
 
@@ -36,7 +36,9 @@ const HabitForm = ({navigation}: Props) => {
         selectedFrequency, 
         setSelectedFrequency,
         selectedReminder,
-        setSelectedReminder
+        setSelectedReminder,
+        selectedStartDate,
+        setSelectedStartDate,
     } = useApp()
     const {currentHabit, updateHabit, addHabit, getFrequencyMessage, to12Hour} = useHabits();
     const {storedLabel} = useLabel();
@@ -59,8 +61,8 @@ const HabitForm = ({navigation}: Props) => {
             completedDates: currentHabit?.completedDates ??  [],
             labelIds: selectedLabel,
             frequency: selectedFrequency,
-            // startDate: getStartDateMs(),
-            reminder: selectedReminder
+            reminder: selectedReminder,
+            startDate: selectedStartDate,
         }
 
         if(frequencyMessage.isEmpty) return;
@@ -93,7 +95,12 @@ const HabitForm = ({navigation}: Props) => {
 
     useEffect(() => {
         setSelectedReminder(currentHabit?.reminder ?? { status: false })
-    }, [currentHabit?.reminder])    
+    }, [currentHabit?.reminder])  
+
+    useEffect(() => {
+        setSelectedStartDate(currentHabit?.startDate ?? getDateMillis(new Date()))
+    }, [currentHabit?.startDate])  
+      
     
     return (
         <SafeAreaView style={common.screen}>
@@ -171,7 +178,8 @@ const HabitForm = ({navigation}: Props) => {
                                         <Text style={common.subtitle}>Organize your habit with labels</Text>
                                     ) : (
                                         selectedLabel.map((item) => {
-                                            const label = storedLabel.filter((l) => l.id === item)[0]                                                                                        
+                                            const label = storedLabel.find((l) => l.id === item)
+                                            if (!label) return null
                                             const labelColor = getColor(label.colorId)
                                             return (
                                                 <View key={label.id} style={[common.chip, {backgroundColor: `${labelColor}1A`}]}>
@@ -261,6 +269,26 @@ const HabitForm = ({navigation}: Props) => {
                             </TouchableOpacity>
                         </View>
                     </View>
+
+                    {/* Start From */}
+
+                    <TouchableOpacity style={[common.panel, styles.fieldGroup]} onPress={() => openModal('StartDateModal')}
+                    >
+                        <View style={common.buttonRow}>
+                            <View style={[common.rowIcon, common.alignTop]}>
+                                <MaterialCommunityIcons name="calendar-month-outline" size={22} color={colors.text} />
+                            </View>
+                            <View style={common.rowMain}>
+                                <Text style={[common.label, common.rowTitle]}>Start Date</Text>
+                                <View style={common.valueField}>
+                                    <Text style={common.valueText}>
+                                        {milliSecToSring(selectedStartDate)}
+                                        </Text>
+                                </View>
+                            </View>
+                            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                        </View>
+                    </TouchableOpacity>
                     
                     <View style={common.buttonStack}>
                         <TouchableOpacity
@@ -270,19 +298,10 @@ const HabitForm = ({navigation}: Props) => {
                             ]}
                             onPress={handleSave}
                         >
-                            <Text style={[common.buttonText, common.buttonLgText, 
-                                // {color: onHabitColor}
-                                ]}>
+                            <Text style={[common.buttonText, common.buttonLgText]}>
                                 {currentHabit ? 'Save Changes' : 'Save Habit'}
                             </Text>
                         </TouchableOpacity>
-                        {/* {
-                            secondaryAction && (
-                                <TouchableOpacity style={[common.buttonDanger, common.buttonLg]} onPress={secondaryAction.onPress}>
-                                    <Text style={[common.buttonDangerText, common.buttonLgText]}>{secondaryAction.label}</Text>
-                                </TouchableOpacity>
-                            )
-                        } */}
                     </View>
                 </>
             </ScrollView>

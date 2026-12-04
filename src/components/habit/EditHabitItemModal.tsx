@@ -133,6 +133,7 @@ const EditHabitItemModal = () => {
         <TouchableOpacity style={common.menuItem}
           onPress={() => {
             deleteHabit(currentHabit.id)
+            setCurrentHabit(undefined)
             closeModal()
           }}
         >

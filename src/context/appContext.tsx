@@ -9,7 +9,6 @@ type modalType = {
 
 type AppContextType = {
     getColor: (colorId: string, text?: boolean) => string;
-    getDateMillis: (date: Date) => number
     openModal: (modalType: string) => void
     modalState: modalType
     closeModal: () => void
@@ -23,6 +22,9 @@ type AppContextType = {
     setSelectedFrequency: (t: FrequecnyType) => void
     selectedReminder: Reminder
     setSelectedReminder: (r: Reminder) => void
+    selectedStartDate: number
+    setSelectedStartDate: (d: number) => void
+
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -34,6 +36,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [selectedLabel, setSelectedLabel] = useState<string[]>([])
     const [selectedFrequency, setSelectedFrequency] = useState<FrequecnyType>({type: 'daily'})
     const [selectedReminder, setSelectedReminder] = useState<Reminder>({status: false})
+    const [selectedStartDate, setSelectedStartDate] = useState(0)
 
     const getColor = (colorId: string, text?: boolean) => {
         const colorObj = ColorsSet.find((c) => c.id === colorId);
@@ -44,24 +47,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return colorObj ? colorObj.color : '#000000'; // default to black if not found
     }
 
-    const getDateMillis = (date: Date) => {
-        const d = new Date(date)    // copy, so the original isn't changed
-        d.setHours(0, 0, 0, 0)
-        return d.getTime()
-    }
-
     const openModal = (modalType: string) => {
-        setModalState((c) => ({currentModal: modalType, prev: modalState.currentModal ?? undefined}))
+        setModalState({currentModal: modalType, prev: modalState.currentModal})
     }
 
     const closeModal = () => {
         setModalState((s) => ({ currentModal: s.prev ?? '', prev: undefined }))
-    }    
+    } 
 
     return (
         <AppContext.Provider value={{
             getColor,
-            getDateMillis,
             modalState,
             openModal,
             closeModal,
@@ -74,7 +70,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             selectedFrequency,
             setSelectedFrequency,
             selectedReminder,
-            setSelectedReminder
+            setSelectedReminder,
+            selectedStartDate,
+            setSelectedStartDate,
         }}>
             {children}
         </AppContext.Provider>

@@ -5,8 +5,6 @@ import { Labelset } from '../constants/labelset';
 import { useHabits } from './HabitsContext';
 
 const initialLabel: LabelType[] = Labelset
-// UI state for the label picker only (selection + editing).
-// Label data, loading and saving live in HabitsContext.
 type LabelContextType = {
     storedLabel: LabelType[];
     currentLabel: LabelType | undefined
@@ -33,7 +31,7 @@ export function LabelProvider({children}: {children: ReactNode}) {
     }, [])
 
     useEffect(() => {
-        saveLabels(storedLabel)
+        if (isLoaded) saveLabels(storedLabel)
     }, [storedLabel, isLoaded])
 
     const updateLabel = (updated: LabelType) => {
