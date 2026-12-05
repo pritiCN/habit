@@ -9,10 +9,12 @@ import { useHabits } from '../../context/HabitsContext'
 
 const LabelPickerModal = () => {
   const {closeModal, selectedLabel, modalState} = useApp();
-  const {updateHabit, currentHabit} = useHabits()
+  const {updateHabit, currentHabit, setCurrentHabit} = useHabits()
   const handleDone = () => {
     if(modalState.prev === 'EditHabitItemModal' && currentHabit) {
-      updateHabit({...currentHabit, labelIds: selectedLabel})
+      const updated = {...currentHabit, labelIds: selectedLabel};
+      updateHabit(updated)
+      setCurrentHabit(updated);
     }
     
     closeModal()

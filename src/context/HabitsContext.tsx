@@ -5,6 +5,7 @@ import { HabitType } from "../types/habit";
 import { HabitsSet } from "../constants/habitSet";
 import { useApp } from "./appContext";
 import { FrequencyDaysSet } from "../constants/frequencyTypeSet";
+import { cancelHabitReminder, scheduleHabitRemainder, setupNotifications } from "../notifications/reminders";
 
 const initialHabits: HabitType[] = HabitsSet;
 
@@ -18,7 +19,7 @@ type HabitsContextType = {
     updateHabit: (habit: HabitType) => void;
     deleteHabit: (id: string) => void;
     getFrequencyMessage: () => { text: string; isEmpty: boolean };
-    to12Hour: (time?: string) => { hour: string; minute: string; period: string }
+    to12Hour: (time?: string) => { hour: string; minute: string; period: string } 
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -31,9 +32,13 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         (async ()=> {
+            await setupNotifications();
             const stored = await loadHabits();
-            setStoredHabits(stored ?? initialHabits)
+            const habits = stored ?? initialHabits;
+            setStoredHabits(habits)
             setIsLoaded(true);
+            await setupNotifications();
+            habits.forEach(scheduleHabitRemainder)
         })();
     },[]);
 
@@ -69,14 +74,17 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
 
     const addHabit = (habit: HabitType) => {
         setStoredHabits((prev) => [...prev, habit])
+        scheduleHabitRemainder(habit)
     }
 
     const updateHabit = (updated: HabitType) => {
         setStoredHabits((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));
+        scheduleHabitRemainder(updated)
     }
 
     const deleteHabit = (habitId: string) => {
         setStoredHabits((prev) => prev.filter((h) => h.id !== habitId))
+        cancelHabitReminder(habitId)
     }
 
     const getFrequencyMessage = () => {
