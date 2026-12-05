@@ -21,25 +21,8 @@ export const styles = StyleSheet.create({
   label: {
     marginBottom: spacing.sm,
   },
-  iconSection: {
-    marginBottom: spacing.lg,
-  },
-  iconRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
   iconSelected: {
     borderWidth: 2,
     borderColor: colors.primary,
-  },
-  deleteButton: {
-    marginTop: spacing.sm,
-  },
-  charCount: {
-    alignSelf: 'flex-end',
-    marginTop: spacing.xs,
-    fontSize: 12,
-    color: colors.textMuted,
   },
 });

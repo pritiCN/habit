@@ -41,20 +41,6 @@ export const common = StyleSheet.create({
     color: colors.onPrimary,
     fontWeight: '600',
   },
-  buttonDanger: {
-    borderWidth: 1,
-    borderColor: colors.danger,
-    backgroundColor: 'transparent',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonDangerText: {
-    color: colors.danger,
-    fontWeight: '600',
-  },
   buttonRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,19 +74,6 @@ export const common = StyleSheet.create({
   subtitle: {
     ...typography.caption,
   },
-  // Full-screen dim layer that centers its child (popups, dialogs)
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  // Width for a centered dialog; combine with common.panel
-  dialog: {
-    width: '100%',
-    maxWidth: 320,
-  },
   // One tappable row in a menu or list
   menuItem: {
     flexDirection: 'row',
@@ -133,26 +106,6 @@ export const common = StyleSheet.create({
   rowTitle: {
     marginBottom: 2,
   },
-  // On/off toggle (see components/Toggle): toggleTrack > toggleThumb
-  // If you change these sizes, update THUMB_TRAVEL in Toggle.tsx
-  toggleTrack: {
-    width: 44,
-    height: 26,
-    borderRadius: 13,
-    padding: 3,
-    justifyContent: 'center',
-  },
-  toggleThumb: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    elevation: 2,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-  },
   // Keep a row's icon at the top when the row is taller than the icon
   alignTop: {
     alignSelf: 'flex-start',
@@ -168,12 +121,6 @@ export const common = StyleSheet.create({
   },
   valueText: {
     fontSize: 16,
-    color: colors.text,
-  },
-  // Prominent value under a row title, e.g. "Every day"
-  valueLarge: {
-    fontSize: 18,
-    fontWeight: '600',
     color: colors.text,
   },
   // Full-width buttons stacked vertically: buttonStack > [button, buttonLg]
@@ -272,16 +219,6 @@ export const common = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: spacing.sm,
   },
-  // Wrapping grid; give children common.gridHalf for two columns
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: spacing.md,
-  },
-  gridHalf: {
-    width: '48%',
-  },
   // Fixed 6-per-row grid at any screen width (pickers)
   // gridSix > gridSixCell > [iconSquare, squareFill]
   gridSix: {
@@ -307,29 +244,10 @@ export const common = StyleSheet.create({
     height: 'auto',
     aspectRatio: 1,
   },
-  // Selectable option card: [icon] / title / subtitle, centered
-  // Add common.tileActive for the selected state
-  tile: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    elevation: 1,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
+  // Selected state for an option (green border + soft green background)
   tileActive: {
     borderColor: colors.primary,
     backgroundColor: colors.primarySoft,
-  },
-  textCenter: {
-    textAlign: 'center',
   },
   textOnPrimary: {
     color: colors.onPrimary,
@@ -389,23 +307,6 @@ export const common = StyleSheet.create({
     color: colors.text,
     minWidth: 56,
     textAlign: 'center',
-  },
-  // Dropdown-style trigger: [selectText] ........ [chevron-down]
-  // Takes the free space in a row; pair with common.rowMain on the label
-  select: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.inputBackground,
-  },
-  // Second sheet stacked over an already-open sheet
-  // [sheetOverlay, sheetStacked] > [panel, sheet]
-  sheetStacked: {
-    ...StyleSheet.absoluteFill,
   },
   // Plain back arrow at the top of a screen, above the title
   backButton: {
