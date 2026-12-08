@@ -54,11 +54,12 @@ const ColorField = () => {
               </TouchableOpacity>
             ))
           }
+          <TouchableOpacity style={common.squareFlex} onPress={() => openModal('colorsModal')}>
+            <View style={[common.iconSquare, common.squareFill]}>
+              <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
+            </View>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={common.badge} onPress={() => openModal('colorsModal')}>
-          <Text style={common.badgeText}>View all</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-        </TouchableOpacity>
       </View>
     </View>
   )

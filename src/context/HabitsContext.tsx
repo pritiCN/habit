@@ -32,7 +32,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         (async ()=> {
-            await setupNotifications();
             const stored = await loadHabits();
             const habits = stored ?? initialHabits;
             setStoredHabits(habits)

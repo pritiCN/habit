@@ -3,4 +3,6 @@ export type LabelType = {
     name: string;
     colorId: string;
     iconId: string;
+    habitIds?: string[];
+    lastUsedAt?: number;
 }

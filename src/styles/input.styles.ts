@@ -30,7 +30,8 @@ export const inputStyles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: 14,
     backgroundColor: colors.inputBackground,
   },
   // Search bar inside a form panel (under a fieldHeader, above a grid)

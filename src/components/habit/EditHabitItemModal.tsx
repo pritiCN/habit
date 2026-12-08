@@ -15,7 +15,7 @@ import { useLabel } from '../../context/LabelContext'
 const EditHabitItemModal = () => {
   const { closeModal, getColor, openModal } = useApp()
   const { currentHabit, deleteHabit, setCurrentHabit } = useHabits()
-  const {setCurrentLabel} = useLabel();
+  const {setCurrentLabel, updateLabelHabitIds} = useLabel();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   if (!currentHabit) return null
@@ -133,6 +133,7 @@ const EditHabitItemModal = () => {
         <TouchableOpacity style={common.menuItem}
           onPress={() => {
             deleteHabit(currentHabit.id)
+            updateLabelHabitIds(currentHabit, true)
             setCurrentHabit(undefined)
             closeModal()
           }}

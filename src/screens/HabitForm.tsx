@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { common } from '../styles/common';
-import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { styles } from '../styles/form.styles';
 import BackButton from '../components/BackButton';
 import { useHabits } from '../context/HabitsContext';
@@ -41,7 +41,7 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedStartDate,
     } = useApp()
     const {currentHabit, updateHabit, addHabit, getFrequencyMessage, to12Hour} = useHabits();
-    const {storedLabel} = useLabel();
+    const {storedLabel, updateLabelHabitIds} = useLabel();
     const hasHabit = currentHabit !== undefined 
     const [name, setName] = useState(currentHabit?.name ?? '');
     const [description, setDescription] = useState(currentHabit?.description ?? '')
@@ -53,6 +53,7 @@ const HabitForm = ({navigation}: Props) => {
         if(trimmed === '') return;
 
         const newHabit: HabitType = {
+            ...currentHabit,
             id: currentHabit?.id ??  Date.now().toString(),
             name: trimmed,
             colorId: selectedColor,
@@ -67,12 +68,12 @@ const HabitForm = ({navigation}: Props) => {
 
         if(frequencyMessage.isEmpty) return;
         
-
+        updateLabelHabitIds(newHabit);
         if(currentHabit) {
             updateHabit(newHabit)
         } else {
             addHabit(newHabit)
-        }
+        }        
 
         navigation.goBack()
     }
@@ -108,10 +109,13 @@ const HabitForm = ({navigation}: Props) => {
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
-                <BackButton />
-                <View style={styles.header}>
-                    <Text style={[common.title, styles.title]}>{hasHabit ? 'Edit' : 'Create New'} Habit</Text>
-                    <Text style={[common.subtitle, styles.subtitle]}>{hasHabit ? 'Update or remove this habit.' : 'Small step. Big changes.'} </Text>
+                <View style={styles.hero}>
+                    <Image source={require('../assets/img/header-wave.png')} style={styles.heroImage} resizeMode="cover" />
+                    <BackButton />
+                    <View style={styles.header}>
+                        <Text style={[common.title, styles.title]}>{hasHabit ? 'Edit' : 'Create New'} Habit</Text>
+                        <Text style={[common.subtitle, styles.subtitle]}>{hasHabit ? 'Update or remove this habit.' : 'Small steps. Big changes.'}</Text>
+                    </View>
                 </View>
 
                 <>
@@ -121,7 +125,7 @@ const HabitForm = ({navigation}: Props) => {
                             <View style={common.rowIcon}>
                                 <MaterialCommunityIcons name="alpha-t-box-outline" size={22} color={colors.text} />
                             </View>
-                            <Text style={common.label}>Habit Name</Text>
+                            <Text style={common.label}>Habit Name<Text style={common.textDanger}> *</Text></Text>
                         </View>
                         <TextInput
                             style={inputStyles.input}
@@ -224,8 +228,8 @@ const HabitForm = ({navigation}: Props) => {
                                 <MaterialCommunityIcons name="calendar-clock-outline" size={22} color={colors.text} />
                             </View>
                             <View style={common.rowMain}>
-                                <Text style={[common.label, common.rowTitle]}>Frequency</Text>
-                                <Text style={[common.subtitle, frequencyMessage.isEmpty && common.textDanger]}>
+                                <Text style={[common.label, common.rowTitle]}>Frequency<Text style={common.textDanger}> *</Text></Text>
+                                <Text style={[common.valueText, frequencyMessage.isEmpty && common.textDanger]}>
                                     {frequencyMessage.text}
                                 </Text>
                             </View>
@@ -241,32 +245,29 @@ const HabitForm = ({navigation}: Props) => {
                                 <Ionicons name="notifications-outline" size={22} color={colors.text} />
                             </View>
                             <View style={common.rowMain}>
-                                <Text style={[common.label, common.rowTitle]}>Reminder</Text>
+                                <View style={[common.buttonRow, styles.spaceBetween]}>
+                                    <Text style={common.label}>Reminder</Text>
+                                    <Toggle />
+                                </View>
                                 <TouchableOpacity
-                                    style={common.valueField}
+                                    style={[common.valueField, styles.valueFieldRow]}
                                     disabled={!selectedReminder.status}
                                     onPress={() => openModal('TimePicker')}
                                 >
-                                    {
-                                        selectedReminder.status ? (() => {
-                                            const t = to12Hour(selectedReminder.time)
-                                            return <Text style={common.valueText}>{`${t.hour}:${t.minute} ${t.period}`}</Text>
-                                        })() : (
-                                            <Text style={[common.valueText, common.textRegular]}>Off</Text>
-                                        )
-                                    }
+                                    <Ionicons name="time-outline" size={18} color={colors.text} />
+                                    <View style={common.rowMain}>
+                                        {
+                                            selectedReminder.status ? (() => {
+                                                const t = to12Hour(selectedReminder.time)
+                                                return <Text style={common.valueText}>{`${t.hour}:${t.minute} ${t.period}`}</Text>
+                                            })() : (
+                                                <Text style={[common.valueText, common.textRegular]}>Off</Text>
+                                            )
+                                        }
+                                    </View>
+                                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                                 </TouchableOpacity>
                             </View>
-                            <View style={common.alignTop}>
-                                <Toggle />
-                            </View>
-                            <TouchableOpacity
-                                hitSlop={8}
-                                disabled={!selectedReminder.status}
-                                onPress={() => openModal('TimePicker')}
-                            >
-                                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                            </TouchableOpacity>
                         </View>
                     </View>
 
@@ -280,11 +281,9 @@ const HabitForm = ({navigation}: Props) => {
                             </View>
                             <View style={common.rowMain}>
                                 <Text style={[common.label, common.rowTitle]}>Start Date</Text>
-                                <View style={common.valueField}>
-                                    <Text style={common.valueText}>
-                                        {milliSecToSring(selectedStartDate)}
-                                        </Text>
-                                </View>
+                                <Text style={[common.valueText, {marginTop: 4}]}>
+                                    {milliSecToSring(selectedStartDate)}
+                                </Text>
                             </View>
                             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                         </View>
@@ -292,14 +291,11 @@ const HabitForm = ({navigation}: Props) => {
                     
                     <View style={common.buttonStack}>
                         <TouchableOpacity
-                            style={[
-                                common.button, common.buttonLg, 
-                                {backgroundColor: habitColor}
-                            ]}
+                            style={[common.button, styles.saveButton, {backgroundColor: habitColor}]}
                             onPress={handleSave}
                         >
                             <Text style={[common.buttonText, common.buttonLgText]}>
-                                {currentHabit ? 'Save Changes' : 'Save Habit'}
+                                {currentHabit ? 'Save Changes' : 'Create Habit'}
                             </Text>
                         </TouchableOpacity>
                     </View>

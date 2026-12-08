@@ -27,14 +27,15 @@ const LabelForm = ({navigation}: Props) => {
     
     const handleSave = () => {
         const trimming = name.trim();
-        if(trimming === '') return     
+        if(trimming === '') return    
         
         const newLabel: LabelType = {
+            ...currentLabel,
             id: currentLabel?.id ?? Date.now().toString(),
             name: trimming,
             colorId: selectedColor,
             iconId: selectedIcon
-        }
+        } 
 
         if (currentLabel) {
             updateLabel(newLabel)

@@ -11,6 +11,7 @@ import { colors } from '../../styles/theme'
 import { ColorsSet } from '../../constants/colorset'
 import { IconsSet } from '../../constants/iconset'
 import { useLabel } from '../../context/LabelContext'
+import { playCompleteSound } from '../../utils/sounds'
 
 const HabitItem = ({habitData}: {
     habitData: HabitType
@@ -32,7 +33,11 @@ const HabitItem = ({habitData}: {
             <View style={common.buttonRow}>
                 <TouchableOpacity
                     style={[styles.toggleButton, isHabitDone  && styles.toggleButtonDone ]}
-                    onPress={() => completeToday(habitData.id)}
+                    onPress={() => {
+                        if(!isHabitDone) playCompleteSound() 
+
+                        completeToday(habitData.id)
+                    }}
                 >
                     <Ionicons name="checkmark" size={16} color={isHabitDone ? colors.onPrimary : colors.textMuted} />
                 </TouchableOpacity>

@@ -3,6 +3,7 @@ import { LabelType } from '../types/label';
 import { loadLabels, saveLabels } from '../storage/labelStorage';
 import { Labelset } from '../constants/labelset';
 import { useHabits } from './HabitsContext';
+import { HabitType } from '../types/habit';
 
 const initialLabel: LabelType[] = Labelset
 type LabelContextType = {
@@ -12,6 +13,7 @@ type LabelContextType = {
     updateLabel: (updated: LabelType) => void;
     deleteLabel: (id: string) => void;
     addLabel: (label: LabelType) => void;
+    updateLabelHabitIds: (habit: HabitType, isDeleted?: boolean) => void
 }
 
 const LabelContext = createContext<LabelContextType | undefined>(undefined);
@@ -38,6 +40,21 @@ export function LabelProvider({children}: {children: ReactNode}) {
         setStoredLabel((prev) => prev.map((l) => (l.id === updated.id) ? updated : l))
     }
 
+    const updateLabelHabitIds = (habit: HabitType, isDeleted = false) => {
+        setStoredLabel((prev) => 
+            prev.map((label) => {
+                const labelHasHabit = label.habitIds?.includes(habit.id);
+                const habitWantsLabel = habit.labelIds?.includes(label.id)
+                const ids = label.habitIds ?? [];
+
+                if(isDeleted) return labelHasHabit ? {...label, habitIds: ids.filter((id) => id !== habit.id)} : label                 
+                if(!labelHasHabit && habitWantsLabel) return {...label, habitIds:[...ids, habit.id], lastUsedAt: Date.now()}
+                if(labelHasHabit && !habitWantsLabel) return {...label, habitIds: ids.filter((id) => id !== habit.id )}
+                return label;
+            })
+        )        
+    }
+
     const deleteLabel = (id: string) => {
         storedHabits.map((habit) => {
             const {labelIds} = habit;
@@ -62,6 +79,7 @@ export function LabelProvider({children}: {children: ReactNode}) {
             updateLabel,
             deleteLabel,
             addLabel,
+            updateLabelHabitIds
         }}>
             {children}
         </LabelContext.Provider>

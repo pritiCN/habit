@@ -11,7 +11,7 @@ const Toggle = () => {
         <>
         <Switch
             trackColor={{ false: '#767577', true: activeColor }}
-            thumbColor={selectedReminder.status ? '#0066ff' : activeColor}
+            thumbColor="#ffffff"
             ios_backgroundColor="#3e3e3e"
             onValueChange={(value) => {
                 const now = new Date();

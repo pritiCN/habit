@@ -28,19 +28,30 @@ const LabelItem = ({labelData}: {
         )
     }
     const isSelected = selectedLabel.includes(labelData.id)
+    const habitCount = labelData.habitIds?.length ?? 0
     
     return (
         <TouchableOpacity
-            // 8-digit hex: label color at ~10% opacity for the soft tint
             style={[
                 styles.chip,
-                { backgroundColor: `${colorCode}1A` },
+                { borderLeftColor: colorCode },
                 isSelected && styles.chipSelected,
             ]}
-            onPress={() => toggleSelect(labelData.id)}
+            // Selecting only means something inside the label picker
+            onPress={() => {
+                if (modalState.currentModal === 'LabelPickerModal') toggleSelect(labelData.id)
+            }}
         >
-            <IconComponent  icon={labelData.iconId} color={colorCode}/>
-            <Text style={[styles.chipText, { color: getColor(labelData.colorId, true) }]}>{labelData.name}</Text>
+            {/* 8-digit hex: label color at ~10% opacity for the soft tint */}
+            <View style={[styles.chipIconBox, { backgroundColor: `${colorCode}1A` }]}>
+                <IconComponent icon={labelData.iconId} color={colorCode} size={24} />
+            </View>
+            <View style={styles.chipBody}>
+                <Text style={styles.chipText}>{labelData.name}</Text>
+                <Text style={styles.chipSubtext}>
+                    {habitCount === 0 ? 'No habits yet' : `${habitCount} ${habitCount === 1 ? 'habit' : 'habits'}`}
+                </Text>
+            </View>
             {
                 modalState.currentModal === "LabelPickerModal" && isSelected && (
                     <View style={styles.checkBadge}>
