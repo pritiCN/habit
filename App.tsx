@@ -22,7 +22,7 @@ export default function App() {
           <LabelProvider>
             <NavigationContainer>
               <Stack.Navigator>
-                <Stack.Screen name="Home" component={Home} />
+                <Stack.Screen name="Home" component={Home} options={{headerShown: false}} />
                 {/* These screens draw their own back arrow (components/BackButton) */}
                 <Stack.Screen name='HabitForm' component={HabitForm} options={{headerShown: false}} />
                 <Stack.Screen name='Label' component={Label} options={{headerShown: false}} />

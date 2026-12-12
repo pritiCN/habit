@@ -12,10 +12,14 @@ type AppContextType = {
     openModal: (modalType: string) => void
     modalState: modalType
     closeModal: () => void
+    selectedName: string
+    setSelectedName: (name: string) => void
     setSelectedColor: (colorId: string) => void
     selectedColor: string
     setSelectedIcon: (iconId: string) => void
     selectedIcon: string
+    selectedDescription: string
+    setSelectedDescription: (desc: string) => void
     selectedLabel: string[]
     setSelectedLabel: (label: string[]) => void
     selectedFrequency: FrequecnyType
@@ -32,8 +36,10 @@ const AppContext = createContext<AppContextType | undefined>(undefined)
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [modalState, setModalState] = useState<modalType>({currentModal: ''})
+    const [selectedName, setSelectedName] = useState<string>('')
     const [selectedColor, setSelectedColor] = useState<string>('')
     const [selectedIcon, setSelectedIcon] = useState<string>('')
+    const [selectedDescription, setSelectedDescription] = useState<string>('')
     const [selectedLabel, setSelectedLabel] = useState<string[]>([])
     const [selectedFrequency, setSelectedFrequency] = useState<FrequecnyType>({type: 'daily'})
     const [selectedReminder, setSelectedReminder] = useState<Reminder>({status: false})
@@ -63,10 +69,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             modalState,
             openModal,
             closeModal,
+            selectedName,
+            setSelectedName,
             setSelectedColor,
             selectedColor,
             setSelectedIcon,
             selectedIcon,
+            selectedDescription,
+            setSelectedDescription,
             selectedLabel,
             setSelectedLabel,
             selectedFrequency,

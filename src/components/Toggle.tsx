@@ -3,7 +3,10 @@ import { Switch } from 'react-native'
 import { useApp } from '../context/appContext'
 
 // Same look on iOS and Android: coloured pill with a white round thumb
-const Toggle = () => {
+const Toggle = ({ status, onStatusChange }: {
+    status: boolean
+    onStatusChange: (status: boolean) => void
+}) => {
     const {selectedReminder, setSelectedReminder, selectedColor, getColor} = useApp()
     const activeColor = getColor(selectedColor)
 
@@ -14,15 +17,9 @@ const Toggle = () => {
             thumbColor="#ffffff"
             ios_backgroundColor="#3e3e3e"
             onValueChange={(value) => {
-                const now = new Date();
-                const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                setSelectedReminder({
-                    ...selectedReminder,
-                    status: value,
-                    time: selectedReminder.time ?? currentTime,
-                });
+                onStatusChange(value);
             }}
-            value={selectedReminder.status}
+            value={status}
         ></Switch>
         </>
     )

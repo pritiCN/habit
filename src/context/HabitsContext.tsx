@@ -19,7 +19,6 @@ type HabitsContextType = {
     updateHabit: (habit: HabitType) => void;
     deleteHabit: (id: string) => void;
     getFrequencyMessage: () => { text: string; isEmpty: boolean };
-    to12Hour: (time?: string) => { hour: string; minute: string; period: string } 
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -96,7 +95,7 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
                 const selectedDays = FrequencyDaysSet
                     .filter((d) => days?.includes(d.id))
                     .map((d) => d.short)
-                    .join(',')
+                    .join(', ')
 
                 return selectedDays
                     ? { text: `Every ${selectedDays}`, isEmpty: false }
@@ -113,20 +112,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
                 return { text: 'Frequency not set. Tap to choose how often', isEmpty: true };
         }
     }
-
-
-    const to12Hour = (time?: string) => {
-        const now = new Date();
-        const [h, m] = time
-            ? time.split(':').map(Number)
-            : [now.getHours(), now.getMinutes()];
-
-        return {
-            hour: String(h % 12 || 12).padStart(2, '0'),
-            minute: String(m).padStart(2, '0'),
-            period: h >= 12  ? 'PM' : 'AM'
-        }
-    }
     
     return (
         <HabitsContext.Provider value={{
@@ -139,7 +124,6 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
             updateHabit, 
             deleteHabit,
             getFrequencyMessage,
-            to12Hour,
         }}>
             {children}
         </HabitsContext.Provider>

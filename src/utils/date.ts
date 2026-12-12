@@ -43,3 +43,16 @@ export function getGeeting(): string {
 
     return 'Good Night'
 }
+
+export function to12Hour(time?: string): {hour: string, minute: string, period: string} {
+        const now = new Date();
+        const [h, m] = time
+            ? time.split(':').map(Number)
+            : [now.getHours(), now.getMinutes()];
+
+        return {
+            hour: String(h % 12 || 12).padStart(2, '0'),
+            minute: String(m).padStart(2, '0'),
+            period: h >= 12  ? 'PM' : 'AM'
+        }
+    }
