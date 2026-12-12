@@ -39,6 +39,8 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedReminder,
         selectedStartDate,
         setSelectedStartDate,
+        selectedTimePerDay,
+        setSelectedTimePerDay
     } = useApp()
     const {currentHabit, updateHabit, addHabit, getFrequencyMessage, to12Hour} = useHabits();
     const {storedLabel, updateLabelHabitIds} = useLabel();
@@ -64,6 +66,7 @@ const HabitForm = ({navigation}: Props) => {
             frequency: selectedFrequency,
             reminder: selectedReminder,
             startDate: selectedStartDate,
+            timePerDay: selectedTimePerDay
         }
 
         if(frequencyMessage.isEmpty) return;
@@ -76,6 +79,13 @@ const HabitForm = ({navigation}: Props) => {
         }        
 
         navigation.goBack()
+    }
+
+    const changeNumber = (step: number) => {
+        const set = selectedTimePerDay.set ?? 1
+        const get = selectedTimePerDay.get ?? 0
+        const counter = Math.min(10, Math.max(1, set + step))
+        setSelectedTimePerDay({set: counter, get})
     }
     
     useEffect(() => {
@@ -101,6 +111,10 @@ const HabitForm = ({navigation}: Props) => {
     useEffect(() => {
         setSelectedStartDate(currentHabit?.startDate ?? getDateMillis(new Date()))
     }, [currentHabit?.startDate])  
+
+    useEffect(() => {
+        setSelectedTimePerDay(currentHabit?.timePerDay ?? {set: 1, get: 0})
+    }, [currentHabit?.timePerDay])  
       
     
     return (
@@ -236,6 +250,28 @@ const HabitForm = ({navigation}: Props) => {
                             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                         </View>
                     </TouchableOpacity>
+
+                    {/* { Time Per Day} */}
+
+                    <View style={[common.panel, styles.fieldGroup]}>
+                        <View style={common.fieldHeader}>
+                            <View style={common.rowIcon}>
+                                <MaterialCommunityIcons name="repeat" size={22} color={colors.text} />
+                            </View>
+                            <Text style={common.label}>Time Per Day</Text>
+                        </View>
+                        <View style={common.centerRow}>
+                            <TouchableOpacity style={common.stepperButton} onPress={() => changeNumber(-1)}>
+                                <Ionicons name="remove" size={20} color={colors.text} />
+                            </TouchableOpacity>
+                            <View style={common.stepperValue}>
+                                <Text style={common.valueText}>{selectedTimePerDay.set}</Text>
+                            </View>
+                            <TouchableOpacity style={common.stepperButton} onPress={() => changeNumber(1)}>
+                                <Ionicons name="add" size={20} color={colors.text} />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
 
                     {/* Reminder */}
 

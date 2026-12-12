@@ -31,4 +31,16 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.success,
     borderColor: colors.success,
   },
+  // Count circle on multi-count habits: [toggleButton, countCircle] > countFill + Text
+  countCircle: {
+    marginLeft: 0,
+    overflow: 'hidden', // keeps the fill inside the round shape
+  },
+  // Fill rising from the bottom; set height (progress %) and backgroundColor inline
+  countFill: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
 });

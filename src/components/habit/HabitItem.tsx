@@ -12,16 +12,36 @@ import { ColorsSet } from '../../constants/colorset'
 import { IconsSet } from '../../constants/iconset'
 import { useLabel } from '../../context/LabelContext'
 import { playCompleteSound } from '../../utils/sounds'
+import { getDateMillis } from '../../utils/date'
 
 const HabitItem = ({habitData}: {
     habitData: HabitType
 }) => {
     const {getColor, openModal, setSelectedColor, setSelectedIcon, setSelectedLabel, setSelectedFrequency, setSelectedReminder} = useApp();
-    const {completeToday, isDoneCurrentHabit, setCurrentHabit} = useHabits()
+    const {completeToday, isDoneCurrentHabit, setCurrentHabit, updateHabit} = useHabits()
     const {setCurrentLabel} = useLabel()
     const habitColor = getColor(habitData.colorId ?? '');
     const isHabitDone = isDoneCurrentHabit(new Date, habitData.completedDates ?? [])
-    
+    const today = getDateMillis(new Date())
+    const target = habitData.timePerDay?.set ?? 1
+    // saved count only counts for today; any other day starts again at 0
+    const count = habitData.timePerDay?.date === today ? (habitData.timePerDay?.get ?? 0) : 0
+    const progress = target > 0 ? count / target : 0   // 0 → 1
+    const isComplete = count >= target
+
+    const changeNumber = (step: number) => {
+        const next = Math.min(target, Math.max(0, count + step))
+
+        if (next === count) return            // already at 0 or at target
+
+        updateHabit({...habitData, timePerDay: {...habitData.timePerDay, get: next, date: today}})
+        if (next >= target && !isHabitDone) {
+            playCompleteSound()
+            completeToday(habitData.id)           // reached target: mark done
+        } else if (next < target && isHabitDone) {
+            completeToday(habitData.id)           // dropped below target: un-mark
+        }
+    }
     return (
         <TouchableOpacity
             style={[common.card, styles.habitCard, { backgroundColor: `${habitColor}1A`, borderColor: `${habitColor}4D` }]}
@@ -31,16 +51,48 @@ const HabitItem = ({habitData}: {
                 <Text style={[common.bodyText, { color: habitColor }]}>{habitData.name}</Text>
             </View>
             <View style={common.buttonRow}>
-                <TouchableOpacity
-                    style={[styles.toggleButton, isHabitDone  && styles.toggleButtonDone ]}
-                    onPress={() => {
-                        if(!isHabitDone) playCompleteSound() 
+                {
+                    target === 1 && (
+                        <TouchableOpacity
+                            style={[styles.toggleButton, isHabitDone  && styles.toggleButtonDone ]}
+                            onPress={() => {
+                                if(!isHabitDone) playCompleteSound() 
 
-                        completeToday(habitData.id)
-                    }}
-                >
-                    <Ionicons name="checkmark" size={16} color={isHabitDone ? colors.onPrimary : colors.textMuted} />
-                </TouchableOpacity>
+                                completeToday(habitData.id)
+                            }}
+                        >
+                            <Ionicons name="checkmark" size={16} color={isHabitDone ? colors.onPrimary : colors.textMuted} />
+                        </TouchableOpacity>
+                    )
+                 }
+
+                 {
+                    target !== 1 && (
+                        <View style={common.buttonRow}>
+                            <TouchableOpacity onPress={() => changeNumber(-1)}>
+                                <Ionicons name="remove" size={16} color={habitColor} />
+                            </TouchableOpacity>
+                            <View style={[styles.toggleButton, styles.countCircle]}>
+                                {/* fill rising from the bottom */}
+                                <View
+                                    style={[
+                                        styles.countFill,
+                                        {
+                                            height: `${progress * 100}%`,
+                                            backgroundColor: isComplete ? habitColor : `${habitColor}40`,
+                                        },
+                                    ]}
+                                />
+                                <Text style={[common.label, {color: isComplete ? colors.onPrimary : habitColor}]}>
+                                    {count}
+                                </Text>
+                            </View>
+                            <TouchableOpacity  onPress={() => changeNumber(1)}>
+                                <Ionicons name="add" size={16} color={habitColor} />
+                            </TouchableOpacity>
+                        </View>
+                    )
+                 }
                 <TouchableOpacity
                     style={[common.iconButton, common.iconButtonPlain]}
                     onPress={() => {
