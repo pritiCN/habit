@@ -6,13 +6,15 @@ import { common } from '../styles/common'
 import { styles } from '../styles/HomeScreen.styles'
 import { useHabits } from '../context/HabitsContext'
 import HabitsItems from '../components/habit/HabitsItems'
+import HomeHeader from '../components/home/HomeHeader'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>
 
 const Home = ({ navigation }: Props) => {  
   const {setCurrentHabit} = useHabits();
   return (
-    <SafeAreaView style={common.screen}>      
+    <SafeAreaView style={common.screen}>
+      <HomeHeader />
       <View style={styles.header}>
         <TouchableOpacity
           style={common.button}

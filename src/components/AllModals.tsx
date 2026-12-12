@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, ScrollView, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useApp } from '../context/appContext'
 import { common } from '../styles/common'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -28,6 +28,7 @@ const AllModals = () => {
         onRequestClose={close}
     >
       <View style={[common.sheetOverlay, { paddingBottom: insets.bottom, paddingTop: insets.top }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={[common.panel, common.sheet]}>
           <View style={common.sheetHandle} />
             <ScrollView
