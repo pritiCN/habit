@@ -44,6 +44,8 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedReminder,
         selectedStartDate,
         setSelectedStartDate,
+        selectedEndDate,
+        setSelectedEndDate,
         selectedTimePerDay,
         setSelectedTimePerDay
     } = useApp()
@@ -70,6 +72,7 @@ const HabitForm = ({navigation}: Props) => {
             frequency: selectedFrequency,
             reminder: selectedReminder,
             startDate: selectedStartDate,
+            endDate: selectedEndDate,
             timePerDay: selectedTimePerDay
         }
 
@@ -94,6 +97,7 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedFrequency(currentHabit?.frequency ?? { type: 'daily' })
         setSelectedReminder(currentHabit?.reminder ?? { status: false })
         setSelectedStartDate(currentHabit?.startDate ?? getDateMillis(new Date()))
+        setSelectedEndDate(currentHabit?.endDate ?? { status: false })
         setSelectedTimePerDay(currentHabit?.timePerDay ?? { set: 1, get: 0 })
     }, [])
 

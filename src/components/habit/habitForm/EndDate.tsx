@@ -6,10 +6,12 @@ import { styles } from '../../../styles/form.styles'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../../styles/theme'
-import { to12Hour } from '../../../utils/date'
+import { milliSecToSring } from '../../../utils/date'
+import Toggle from '../../Toggle'
 
 const EndDate = () => {
-    const {selectedReminder, openModal} = useApp()
+    const {openModal, selectedEndDate, setSelectedEndDate} = useApp()
+    
     return (
         <View style={[common.panel, styles.fieldGroup]}>
             <View style={common.buttonRow}>
@@ -19,23 +21,24 @@ const EndDate = () => {
                 <View style={common.rowMain}>
                     <View style={[common.buttonRow, styles.spaceBetween]}>
                         <Text style={common.label}>End date</Text>
-                        {/* <Toggle /> */}
+                        <Toggle status={selectedEndDate.status} onStatusChange={(status) => {
+                            setSelectedEndDate({...selectedEndDate, status})
+                        }} />
                     </View>
                     <TouchableOpacity
                         style={[common.valueField, styles.valueFieldRow]}
-                        disabled={!selectedReminder.status}
-                        onPress={() => openModal('TimePicker')}
+                        disabled={!selectedEndDate.status}
+                        onPress={() => openModal('endDateCalenderPicker')}
                     >
-                        <Ionicons name="time-outline" size={18} color={colors.text} />
+                        <Ionicons name="calendar-outline" size={18} color={colors.text} />
                         <View style={common.rowMain}>
-                            {
-                                selectedReminder.status ? (() => {
-                                    const t = to12Hour(selectedReminder.time)
-                                    return <Text style={common.valueText}>{`${t.hour}:${t.minute} ${t.period}`}</Text>
-                                })() : (
-                                    <Text style={[common.valueText, common.textRegular]}>Off</Text>
-                                )
-                            }
+                            <Text style={[common.valueText, !selectedEndDate.status && common.textRegular]}>
+                                {!selectedEndDate.status
+                                    ? 'Off'
+                                    : selectedEndDate.date
+                                    ? milliSecToSring(selectedEndDate.date)
+                                    : 'Select date'}
+                            </Text>
                         </View>
                         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                     </TouchableOpacity>

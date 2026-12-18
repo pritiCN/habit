@@ -11,6 +11,7 @@ import LabelPickerModal from './label/LabelPickerModal'
 import FrequencyPickerModal from './frequency/FrequencyPickerModal'
 import TimePicker from './modal/TimePicker'
 import StartDateModal from './modal/StartDateModal'
+import CalenderPicker from './picker/CalenderPicker'
 
 const AllModals = () => {
   const insets = useSafeAreaInsets()
@@ -50,6 +51,8 @@ const AllModals = () => {
               { currentModal === 'TimePicker' && <TimePicker />}
 
               { currentModal === 'StartDateModal' && <StartDateModal />}
+
+              { currentModal === 'endDateCalenderPicker' && <CalenderPicker />}
             </ScrollView>
         </View>
       </View>

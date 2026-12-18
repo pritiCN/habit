@@ -7,7 +7,7 @@ const Toggle = ({ status, onStatusChange }: {
     status: boolean
     onStatusChange: (status: boolean) => void
 }) => {
-    const {selectedReminder, setSelectedReminder, selectedColor, getColor} = useApp()
+    const {selectedColor, getColor} = useApp()
     const activeColor = getColor(selectedColor)
 
     return (

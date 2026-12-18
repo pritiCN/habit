@@ -9,13 +9,13 @@ export type FrequecnyType = {
     dates?: number[]
 }
 
-export type timePerDayType = {
+export type TimePerDayType = {
     set?: number
     get?: number
     date?: number   // day `get` belongs to (getDateMillis); count resets on a new day
 }
 
-export type endDateType = {
+export type EndDateType = {
     status: boolean
     date?: number
 }
@@ -31,6 +31,6 @@ export type HabitType = {
     frequency?: FrequecnyType
     reminder?: Reminder
     startDate?: number,
-    endDate?: endDateType,
-    timePerDay?: timePerDayType
+    endDate?: EndDateType,
+    timePerDay?: TimePerDayType
 };

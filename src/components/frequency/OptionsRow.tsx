@@ -10,7 +10,7 @@ import { getDayStatus, startOptionToMillis } from '../../utils/date'
 const OptionsRow = ({optionsData}: {
     optionsData: OptionType[]
 }) => {
-    const {selectedFrequency, setSelectedFrequency, modalState, selectedStartDate, setSelectedStartDate} = useApp();
+    const {selectedFrequency, setSelectedFrequency, modalState, selectedStartDate, setSelectedStartDate, selectedEndDate, setSelectedEndDate} = useApp();
     
     const handleSelect = (id: string) => {
         if(modalState.currentModal === 'FrequencyPickerModal') {
@@ -18,7 +18,12 @@ const OptionsRow = ({optionsData}: {
         }
 
         if(modalState.currentModal === 'StartDateModal') {
-            setSelectedStartDate(startOptionToMillis(id))
+            const ms = startOptionToMillis(id)
+            setSelectedStartDate(ms)
+            // an end date before the new start date is no longer valid
+            if(selectedEndDate.date && selectedEndDate.date < ms) {
+                setSelectedEndDate({...selectedEndDate, date: undefined})
+            }
         }
     }
 

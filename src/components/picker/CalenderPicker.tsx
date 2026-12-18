@@ -5,20 +5,35 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import { common } from '../../styles/common'
 import { colors } from '../../styles/theme'
 import { useApp } from '../../context/appContext'
-import { milliSecToSring } from '../../utils/date'
+import { getDateMillis, milliSecToSring } from '../../utils/date'
 
-const CalenderPicker = () => {
-    const {selectedFrequency, setSelectedFrequency, selectedStartDate, setSelectedStartDate, modalState} = useApp()
+const CalenderPicker = ({}: {
+    // mindate?: number
+}) => {
+    const {selectedFrequency, setSelectedFrequency, selectedStartDate, setSelectedStartDate, selectedEndDate, setSelectedEndDate, modalState} = useApp()
     const isStartDate = modalState.currentModal === 'StartDateModal';
+    const isEndDate = modalState.currentModal === 'endDateCalenderPicker';
     const dates: number[] = isStartDate
         ? (selectedStartDate ? [selectedStartDate] : [])
+        : isEndDate
+        ? (selectedEndDate.date ? [selectedEndDate.date] : [])
         : (selectedFrequency.dates ?? [])
     const toggleDate = (day: DateData) => {
         const ms = new Date(day.year, day.month - 1, day.day).getTime() // local midnight
         if(isStartDate) {
             setSelectedStartDate(ms)
+            // an end date before the new start date is no longer valid
+            if(selectedEndDate.date && selectedEndDate.date < ms) {
+                setSelectedEndDate({...selectedEndDate, date: undefined})
+            }
             return
         }
+
+        if(isEndDate) {
+            setSelectedEndDate({...selectedEndDate, date: ms})
+            return
+        }
+
         setSelectedFrequency({
             ...selectedFrequency,
             dates: dates.includes(ms)
@@ -27,17 +42,29 @@ const CalenderPicker = () => {
         })
     }
     // turn [timestamp, timestamp] into { '2026-12-01': { selected: true }, ... }
-    const markedDates: Record<string, { selected: boolean }> = {}
+    const markedDates: Record<string, { selected: boolean; disabled?: boolean }> = {}
     dates.forEach((ms) => {
         markedDates[milliSecToSring(ms)] = { selected: true }
     })
+    const today = getDateMillis(new Date())
+    // end date can't be before the start date, or before today
+    const minMs = isEndDate ? Math.max(selectedStartDate, today) : today
+    const minimumDate = milliSecToSring(minMs)
+    // the library never greys out today by itself
+    if (minMs > today) {
+        markedDates[milliSecToSring(today)] = { selected: false, disabled: true }
+    }
     
     return (
         <>
-            <View style={common.sheetHandle} />
+            {
+                modalState.currentModal !== 'endDateCalenderPicker' && (
+                    <View style={common.sheetHandle} />
+                )
+            }
             
             <Calendar
-                minDate={milliSecToSring(Date.now())}
+                minDate={minimumDate}
                 onDayPress={toggleDate}
                 markedDates={markedDates}
                 renderArrow={(direction) => (
