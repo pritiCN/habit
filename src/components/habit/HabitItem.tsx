@@ -13,38 +13,33 @@ import { IconsSet } from '../../constants/iconset'
 import { useLabel } from '../../context/LabelContext'
 import { playCompleteSound } from '../../utils/sounds'
 import { getDateMillis } from '../../utils/date'
+import { useNavigation } from '@react-navigation/native'
+import { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import { RootStackParamList } from '../../types/navigation'
 
 const HabitItem = ({habitData}: {
     habitData: HabitType
 }) => {
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
     const {getColor, openModal, setSelectedColor, setSelectedIcon, setSelectedLabel, setSelectedFrequency, setSelectedReminder} = useApp();
-    const {completeToday, isDoneCurrentHabit, setCurrentHabit, updateHabit} = useHabits()
+    const {completeToday, isDoneCurrentHabit, setCurrentHabit, habitPerDayCount} = useHabits()
     const {setCurrentLabel} = useLabel()
     const habitColor = getColor(habitData.colorId ?? '');
     const isHabitDone = isDoneCurrentHabit(new Date, habitData.completedDates ?? [])
     const today = getDateMillis(new Date())
-    const target = habitData.timePerDay?.set ?? 1
-    // saved count only counts for today; any other day starts again at 0
-    const count = habitData.timePerDay?.date === today ? (habitData.timePerDay?.get ?? 0) : 0
+    // today's entry keeps its own target, so editing the habit doesn't change a day in progress
+    const target = habitData.timePerDay ?? 1
+    const count = habitData.dayProgress?.[today]?.get ?? 0
     const progress = target > 0 ? count / target : 0   // 0 → 1
     const isComplete = count >= target
-
-    const changeNumber = (step: number) => {
-        const next = Math.min(target, Math.max(0, count + step))
-
-        if (next === count) return            // already at 0 or at target
-
-        updateHabit({...habitData, timePerDay: {...habitData.timePerDay, get: next, date: today}})
-        if (next >= target && !isHabitDone) {
-            playCompleteSound()
-            completeToday(habitData.id)           // reached target: mark done
-        } else if (next < target && isHabitDone) {
-            completeToday(habitData.id)           // dropped below target: un-mark
-        }
-    }
     return (
         <TouchableOpacity
             style={[common.card, styles.habitCard, { backgroundColor: `${habitColor}1A`, borderColor: `${habitColor}4D` }]}
+            onPress={() => {
+                setCurrentHabit(habitData);
+                setSelectedLabel(habitData.labelIds ?? [])
+                navigation.navigate('HabitDetails')
+            }}
         >
             <View style={[common.buttonRow, styles.habitInfo]}>
                 <IconComponent icon={habitData.iconId ?? ''} color={habitColor} />
@@ -69,7 +64,7 @@ const HabitItem = ({habitData}: {
                  {
                     target !== 1 && (
                         <View style={common.buttonRow}>
-                            <TouchableOpacity onPress={() => changeNumber(-1)}>
+                            <TouchableOpacity onPress={() => habitPerDayCount(-1, habitData.id)}>
                                 <Ionicons name="remove" size={16} color={habitColor} />
                             </TouchableOpacity>
                             <View style={[styles.toggleButton, styles.countCircle]}>
@@ -87,7 +82,7 @@ const HabitItem = ({habitData}: {
                                     {count}
                                 </Text>
                             </View>
-                            <TouchableOpacity  onPress={() => changeNumber(1)}>
+                            <TouchableOpacity  onPress={() => habitPerDayCount(1, habitData.id)}>
                                 <Ionicons name="add" size={16} color={habitColor} />
                             </TouchableOpacity>
                         </View>

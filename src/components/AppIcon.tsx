@@ -16,7 +16,8 @@ export const IconComponent = ({icon, color, size = 22}: {
   color?: string,
   size?: number
 }) => {
-  const currentIcon = IconsSet.filter((item) => item.id === icon)[0]
+  const currentIcon = IconsSet.find((item) => item.id === icon)
+  if (!currentIcon) return null   // unknown or empty id (e.g. no habit selected)
   const Component = iconSet[currentIcon.set]
   // lineHeight = size keeps the glyph vertically centered next to text
   return <Component name={currentIcon.name} color={color} size={size} style={{ lineHeight: size }} />

@@ -17,10 +17,14 @@ export async function loadHabits(): Promise<HabitType[] | null> {
         if (json == null) return null;
 
         const parsed: HabitType[] = JSON.parse(json)
-        return parsed.map((habit) => ({
-            ...habit,
-            completedDates: habit.completedDates ?? [],
-        }))
+        return parsed.map((habit) => {
+            // drop fields written by the earlier buggy version
+            const { dayprogress, completeToday, ...clean } = habit as any
+            return {
+                ...clean,
+                completedDates: clean.completedDates ?? [],
+            }
+        })
     } catch (error) {
         console.error('Failed to load habits:', error)
         return null;

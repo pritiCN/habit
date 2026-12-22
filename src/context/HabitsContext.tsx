@@ -6,6 +6,7 @@ import { HabitsSet } from "../constants/habitSet";
 import { useApp } from "./appContext";
 import { FrequencyDaysSet } from "../constants/frequencyTypeSet";
 import { cancelHabitReminder, scheduleHabitRemainder, setupNotifications } from "../notifications/reminders";
+import { playCompleteSound } from "../utils/sounds";
 
 const initialHabits: HabitType[] = HabitsSet;
 
@@ -19,6 +20,8 @@ type HabitsContextType = {
     updateHabit: (habit: HabitType) => void;
     deleteHabit: (id: string) => void;
     getFrequencyMessage: () => { text: string; isEmpty: boolean };
+    habitPerDayCount: (step: number, habitId: string) => void
+    updateHabitDayProgress: (habit: HabitType) => HabitType
 }
 
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined)
@@ -112,6 +115,68 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
                 return { text: 'Frequency not set. Tap to choose how often', isEmpty: true };
         }
     }
+
+    const habitPerDayCount = (step: number, habitId: string) => {
+        const today = getDateMillis(new Date())
+        let reachTarget = false
+
+        setStoredHabits((prev) =>
+            prev.map((habit) => {
+                if (habit.id !== habitId) return habit
+
+                const target = habit.dayProgress?.[today]?.set ?? habit.timePerDay ?? 1
+                const currentGet = habit.dayProgress?.[today]?.get ?? 0
+                const nextGet = Math.min(target, Math.max(0, currentGet + step))
+                if (nextGet === currentGet) return habit          // already at 0 or at target
+
+                const dates = habit.completedDates ?? []
+                const wasDone = dates.includes(today)
+                const isDone = nextGet >= target
+
+                let completedDates = dates
+                if (isDone && !wasDone) {
+                    completedDates = [...dates, today]
+                    reachTarget = true
+                } else if (!isDone && wasDone) {
+                    completedDates = dates.filter((d) => d !== today)
+                }
+
+                return {
+                    ...habit,
+                    dayProgress: { ...habit.dayProgress, [today]: { set: target, get: nextGet } },
+                    completedDates,
+                }
+            })
+        )
+
+        if (reachTarget) playCompleteSound()
+    }
+
+    const updateHabitDayProgress = (habit: HabitType) => {
+        
+        const today = getDateMillis(new Date())
+        const day = habit.dayProgress?.[today]
+        const target = habit.timePerDay ?? 1
+        if(day && target !== day?.set) {
+            const get = Math.min(day.get ?? 0, target);
+            const dates = habit.completedDates ?? []
+            const isDone = get >= target;
+
+            habit.dayProgress = {
+                ...habit.dayProgress,
+                [today]: {
+                    set: target,
+                    get: get
+                }
+            }
+
+            habit.completedDates = isDone 
+                ? (dates.includes(today)) ? dates : [...dates, today] 
+                : dates.filter((d) => d !== today)
+        }
+
+        return habit
+    }
     
     return (
         <HabitsContext.Provider value={{
@@ -124,6 +189,8 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
             updateHabit, 
             deleteHabit,
             getFrequencyMessage,
+            habitPerDayCount, 
+            updateHabitDayProgress
         }}>
             {children}
         </HabitsContext.Provider>

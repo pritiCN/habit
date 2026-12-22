@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext, useState } from 'react'
 import { ColorsSet } from '../constants/colorset'
-import { EndDateType, FrequecnyType, Reminder, TimePerDayType } from '../types/habit'
+import { EndDateType, FrequecnyType, Reminder } from '../types/habit'
 
 type modalType = {
     currentModal: string
@@ -28,8 +28,8 @@ type AppContextType = {
     setSelectedReminder: (r: Reminder) => void
     selectedStartDate: number
     setSelectedStartDate: (d: number) => void
-    selectedTimePerDay: TimePerDayType
-    setSelectedTimePerDay: (n: TimePerDayType) => void
+    selectedTimePerDay: number
+    setSelectedTimePerDay: (n: number) => void
     selectedEndDate: EndDateType
     setSelectedEndDate: (d: EndDateType) => void
 }
@@ -47,7 +47,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [selectedReminder, setSelectedReminder] = useState<Reminder>({status: false})
     const [selectedStartDate, setSelectedStartDate] = useState(0)
     const [selectedEndDate, setSelectedEndDate] = useState<EndDateType>({status: false})
-    const [selectedTimePerDay, setSelectedTimePerDay] = useState<TimePerDayType>({set: 1, get: 0})
+    const [selectedTimePerDay, setSelectedTimePerDay] = useState(1)
 
     const getColor = (colorId: string, text?: boolean) => {
         const colorObj = ColorsSet.find((c) => c.id === colorId);

@@ -14,13 +14,15 @@ import { useLabel } from '../../context/LabelContext'
 
 const EditHabitItemModal = () => {
   const { closeModal, getColor, openModal } = useApp()
-  const { currentHabit, deleteHabit, setCurrentHabit } = useHabits()
+  const { currentHabit, deleteHabit, setCurrentHabit, updateHabit } = useHabits()
   const {setCurrentLabel, updateLabelHabitIds} = useLabel();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   if (!currentHabit) return null
 
   const habitColor = getColor(currentHabit.colorId ?? '')
+  // undefined counts as active, so habits saved before this field existed stay active
+  const isActive = currentHabit.active !== false
 
   return (
     <>
@@ -40,6 +42,9 @@ const EditHabitItemModal = () => {
         </TouchableOpacity>
       </View>
       <View style={common.menuGroup}>
+
+        {/* color */}
+
         <TouchableOpacity
           style={common.menuItem}
           onPress={() => {
@@ -54,6 +59,8 @@ const EditHabitItemModal = () => {
         </TouchableOpacity>
 
         <View style={common.divider} />
+
+        {/* icon */}
 
         <TouchableOpacity
           style={common.menuItem}
@@ -70,6 +77,8 @@ const EditHabitItemModal = () => {
 
         <View style={common.divider} />
 
+        {/* label */}
+        
         <TouchableOpacity
           style={common.menuItem}
           onPress={() => {
@@ -126,6 +135,28 @@ const EditHabitItemModal = () => {
             <Ionicons name="create-outline" color={colors.text} size={24} />
           </View>
           <Text style={common.bodyText}>Edit</Text>
+        </TouchableOpacity>
+
+        <View style={common.divider} />
+
+        <TouchableOpacity
+          style={common.menuItem}
+          onPress={() => {
+            updateHabit({ ...currentHabit, active: !isActive })
+            setCurrentHabit(undefined)
+            closeModal()
+          }}
+        >
+          <View style={common.rowIcon}>
+            {
+              isActive ? (
+                <MaterialCommunityIcons name="block-helper" color={colors.text} size={24} />
+              ) : (
+                <MaterialCommunityIcons name="check-circle-outline" color={colors.success} size={24} />
+              )
+            }
+          </View>
+          <Text style={common.bodyText}>{isActive ? 'Deactivate' : 'Activate'}</Text>
         </TouchableOpacity>
 
         <View style={common.divider} />

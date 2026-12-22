@@ -362,4 +362,60 @@ export const common = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.onPrimary,
   },
+  // Small tinted square behind a card-heading icon; set backgroundColor inline
+  // e.g. [common.iconSquareSm, {backgroundColor: `${color}1A`}]
+  iconSquareSm: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Row with content pushed to both ends: [left] ........ [right]
+  rowBetween: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  // Horizontal progress bar: progressTrack > progressFill
+  // Set track tint and fill width/color inline
+  progressTrack: {
+    height: 10,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: colors.inputBackground,
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+  },
+  // Two-per-row grid that fills the width: gridTwo > [gridTwoCell, ...]
+  gridTwo: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  gridTwoCell: {
+    flexBasis: '45%',
+    flexGrow: 1,
+  },
+  // Tinted bordered box inside a panel; set backgroundColor/borderColor inline
+  // e.g. [common.tile, {backgroundColor: `${color}0D`, borderColor: `${color}26`}]
+  tile: {
+    padding: spacing.sm + 4,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  // Full-width tinted outline button; set borderColor/backgroundColor inline
+  // buttonOutline > [Icon, Text]
+  buttonOutline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md - 2,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+  },
 });

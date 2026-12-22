@@ -11,6 +11,7 @@ import { LabelProvider } from './src/context/LabelContext';
 import HabitForm from './src/screens/HabitForm';
 import Label from './src/screens/Label';
 import LabelForm from './src/screens/LabelForm';
+import HabitDetails from './src/screens/HabitDetails';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -27,6 +28,7 @@ export default function App() {
                 <Stack.Screen name='HabitForm' component={HabitForm} options={{headerShown: false}} />
                 <Stack.Screen name='Label' component={Label} options={{headerShown: false}} />
                 <Stack.Screen name='LabelForm' component={LabelForm} options={{headerShown: false}} />
+                <Stack.Screen name='HabitDetails' component={HabitDetails} options={{headerShown: false}} />
               </Stack.Navigator>
               {/* Inside NavigationContainer so modals can use useNavigation() */}
               <AllModals />

@@ -9,11 +9,12 @@ import { useApp } from '../../../context/appContext';
 
 const TimePerDay = () => {
     const {selectedTimePerDay, setSelectedTimePerDay} = useApp()
+        
     const changeNumber = (step: number) => {
-        const set = selectedTimePerDay.set ?? 1
+        const set = selectedTimePerDay ?? 1
         const counter = Math.min(10, Math.max(1, set + step))
         // keep get/date so today's progress survives editing the target
-        setSelectedTimePerDay({...selectedTimePerDay, set: counter})
+        setSelectedTimePerDay(counter)
     }
 
     return (
@@ -29,7 +30,7 @@ const TimePerDay = () => {
                     <Ionicons name="remove" size={20} color={colors.text} />
                 </TouchableOpacity>
                 <View style={common.stepperValue}>
-                    <Text style={common.valueText}>{selectedTimePerDay.set}</Text>
+                    <Text style={common.valueText}>{selectedTimePerDay}</Text>
                 </View>
                 <TouchableOpacity style={common.stepperButton} onPress={() => changeNumber(1)}>
                     <Ionicons name="add" size={20} color={colors.text} />

@@ -3,4 +3,5 @@ export type RootStackParamList = {
   HabitForm: undefined;
   Label: undefined;
   LabelForm: undefined
+  HabitDetails: undefined
 };

@@ -49,7 +49,7 @@ const HabitForm = ({navigation}: Props) => {
         selectedTimePerDay,
         setSelectedTimePerDay
     } = useApp()
-    const {currentHabit, updateHabit, addHabit, getFrequencyMessage} = useHabits();
+    const {currentHabit, updateHabit, addHabit, getFrequencyMessage, updateHabitDayProgress} = useHabits();
     const {updateLabelHabitIds} = useLabel();
     const hasHabit = currentHabit !== undefined 
     const habitColor = getColor(selectedColor)
@@ -78,7 +78,7 @@ const HabitForm = ({navigation}: Props) => {
 
         updateLabelHabitIds(newHabit);
         if(currentHabit) {
-            updateHabit(newHabit)
+            updateHabit(updateHabitDayProgress(newHabit))
         } else {
             addHabit(newHabit)
         }        
@@ -98,7 +98,7 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedReminder(currentHabit?.reminder ?? { status: false })
         setSelectedStartDate(currentHabit?.startDate ?? getDateMillis(new Date()))
         setSelectedEndDate(currentHabit?.endDate ?? { status: false })
-        setSelectedTimePerDay(currentHabit?.timePerDay ?? { set: 1, get: 0 })
+        setSelectedTimePerDay(currentHabit?.timePerDay ?? 1)
     }, [])
 
     
