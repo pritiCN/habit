@@ -11,8 +11,9 @@ import { common } from '../styles/common'
 import { colors } from '../styles/theme'
 import { styles } from '../styles/HabitDetails.styles'
 import Header from '../components/habit/habitDetails/Header'
-import TimePerDay from '../components/habit/habitDetails/TimePerDay'
 import Statistics from '../components/habit/habitDetails/Statistics'
+import Progress from '../components/habit/habitDetails/Progress'
+import Activity from '../components/habit/habitDetails/Activity'
 
 const HabitDetails = () => {
     const {currentHabit} = useHabits()
@@ -53,10 +54,10 @@ const HabitDetails = () => {
                 </View>
 
                 <Header />
-                
-                <TimePerDay />
-
                 <Statistics />
+                <Activity />
+                <Progress />
+
             </ScrollView>
         </SafeAreaView>
     )

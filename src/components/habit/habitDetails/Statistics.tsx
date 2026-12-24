@@ -1,6 +1,7 @@
 import React from 'react'
 import { Text, View } from 'react-native'
 import { useHabits } from '../../../context/HabitsContext';
+import { useApp } from '../../../context/appContext';
 import { getBestStreak, getCompletionRate, getCurrentStreak } from '../../../utils/streak';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { common } from '../../../styles/common';
@@ -28,8 +29,10 @@ const StatTile = ({icon, color, title, value, caption}: {
 
 const Statistics = () => {
     const {currentHabit, storedHabits} = useHabits()
+    const {getColor} = useApp()
     const habit = storedHabits.find((h) => h.id === currentHabit?.id)
     if(!habit) return null;
+    const habitColor = getColor(habit.colorId ?? '')
     const current = getCurrentStreak(habit)
     const best = getBestStreak(habit);
     const total = habit.completedDates?.length ?? 0
@@ -37,9 +40,14 @@ const Statistics = () => {
 
     return (
         <View style={[common.panel, styles.statsCard]}>
-            <View>
-                <Text style={common.heading}>Habit Statistics</Text>
-                <Text style={common.subtitle}>Your progress at a glance</Text>
+            <View style={common.buttonRow}>
+                <View style={[common.iconSquare, { backgroundColor: `${habitColor}1A` }]}>
+                    <MaterialCommunityIcons name="chart-box-outline" color={habitColor} size={24} />
+                </View>
+                <View>
+                    <Text style={common.heading}>Habit Statistics</Text>
+                    <Text style={common.subtitle}>Your progress at a glance</Text>
+                </View>
             </View>
 
             <View style={common.gridTwo}>

@@ -153,4 +153,55 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.text,
   },
+
+  // ----- Activity card: segmented tabs [Calendar | History] -----
+  tabBar: {
+    flexDirection: 'row',
+    marginTop: spacing.md,
+    padding: spacing.xs,
+    gap: spacing.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.inputBackground,
+  },
+  tab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm,
+  },
+  // Selected tab: white pill with a soft shadow
+  tabActive: {
+    backgroundColor: colors.surface,
+    elevation: 1,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.textMuted,
+  },
+  tabTextActive: {
+    fontWeight: '600',
+  },
+
+  // ----- Activity calendar: one day cell (done tint set inline with the habit color) -----
+  calendarDay: {
+    width: 36,
+    minHeight: 36,
+    paddingVertical: 4,  // space inside the box, above and below the date
+    marginHorizontal: 2, // small gap between neighbouring days
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
+  // "2/3" under the date on partly done days
+  calendarProgressText: {
+    fontSize: 10,
+  },
 });

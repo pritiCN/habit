@@ -9,7 +9,7 @@ import { common } from '../../../styles/common';
 import { styles } from '../../../styles/HabitDetails.styles';
 import { colors } from '../../../styles/theme';
 
-const TimePerDay = ({date}: {
+const DailyProgress = ({date}: {
     date?: number
 }) => {
     const today = getDateMillis(new Date())
@@ -78,4 +78,4 @@ const TimePerDay = ({date}: {
     )
 }
 
-export default TimePerDay
+export default DailyProgress
