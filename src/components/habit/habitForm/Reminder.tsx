@@ -7,6 +7,7 @@ import { colors } from '../../../styles/theme';
 import Toggle from '../../Toggle';
 import { useApp } from '../../../context/appContext';
 import { to12Hour } from '../../../utils/date';
+import { askNotificationPermission } from '../../../notifications/reminders';
 
 const Reminder = () => {
     const {selectedReminder, setSelectedReminder, openModal} = useApp()
@@ -19,7 +20,8 @@ const Reminder = () => {
                 <View style={common.rowMain}>
                     <View style={[common.buttonRow, styles.spaceBetween]}>
                         <Text style={common.label}>Reminder</Text>
-                        <Toggle status={selectedReminder.status} onStatusChange={(status) => {
+                        <Toggle status={selectedReminder.status} onStatusChange={async (status) => {
+                            if (status && !(await askNotificationPermission())) return;
                             // default to "now" so a reminder switched on without picking a time still gets scheduled
                             const now = new Date();
                             const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;

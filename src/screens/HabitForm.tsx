@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { common } from '../styles/common';
-import { Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { styles } from '../styles/form.styles';
 import BackButton from '../components/BackButton';
 import { useHabits } from '../context/HabitsContext';
@@ -13,7 +13,7 @@ import { ColorsSet } from '../constants/colorset';
 import { IconsSet } from '../constants/iconset';
 import { useApp } from '../context/appContext';
 import { useLabel } from '../context/LabelContext';
-import { getDateMillis } from '../utils/date';
+import { milliSecToSring } from '../utils/date';
 import HabitName from '../components/habit/habitForm/HabitName';
 import Description from '../components/habit/habitForm/Description';
 import Labels from '../components/habit/habitForm/Labels';
@@ -57,8 +57,14 @@ const HabitForm = ({navigation}: Props) => {
         
     const handleSave = () => {
         const trimmed = selectedName.trim();
-        if(trimmed === '') return;
-        if(frequencyMessage.isEmpty) return;
+        if(trimmed === '') {
+            Alert.alert('Habit name is required')
+            return
+        }
+        if(frequencyMessage.isEmpty) {
+            Alert.alert(frequencyMessage.text)
+            return
+        }
 
         const newHabit: HabitType = {
             ...currentHabit,
@@ -72,7 +78,7 @@ const HabitForm = ({navigation}: Props) => {
             frequency: selectedFrequency,
             reminder: selectedReminder,
             startDate: selectedStartDate,
-            endDate: selectedEndDate,
+            endDate: selectedEndDate.date ? selectedEndDate : { status: false },
             timePerDay: selectedTimePerDay
         }
 
@@ -84,7 +90,7 @@ const HabitForm = ({navigation}: Props) => {
         }        
 
         navigation.goBack()
-    }
+    }    
     
     // Load the form every time the screen opens: the habit's values when editing,
     // defaults when creating (so nothing carries over from the previous habit)
@@ -96,7 +102,7 @@ const HabitForm = ({navigation}: Props) => {
         setSelectedLabel(currentHabit?.labelIds ?? [])
         setSelectedFrequency(currentHabit?.frequency ?? { type: 'daily' })
         setSelectedReminder(currentHabit?.reminder ?? { status: false })
-        setSelectedStartDate(currentHabit?.startDate ?? getDateMillis(new Date()))
+        setSelectedStartDate(currentHabit?.startDate ?? milliSecToSring(Date.now()))
         setSelectedEndDate(currentHabit?.endDate ?? { status: false })
         setSelectedTimePerDay(currentHabit?.timePerDay ?? 1)
     }, [])

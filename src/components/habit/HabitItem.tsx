@@ -12,7 +12,7 @@ import { ColorsSet } from '../../constants/colorset'
 import { IconsSet } from '../../constants/iconset'
 import { useLabel } from '../../context/LabelContext'
 import { playCompleteSound } from '../../utils/sounds'
-import { getDateMillis } from '../../utils/date'
+import { milliSecToSring } from '../../utils/date'
 import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { RootStackParamList } from '../../types/navigation'
@@ -25,8 +25,9 @@ const HabitItem = ({habitData}: {
     const {completeToday, isDoneCurrentHabit, setCurrentHabit, habitPerDayCount} = useHabits()
     const {setCurrentLabel} = useLabel()
     const habitColor = getColor(habitData.colorId ?? '');
-    const isHabitDone = isDoneCurrentHabit(new Date, habitData.completedDates ?? [])
-    const today = getDateMillis(new Date())
+    const isHabitDone = isDoneCurrentHabit(habitData.completedDates ?? [])
+    
+    const today = milliSecToSring(Date.now())
     // today's entry keeps its own target, so editing the habit doesn't change a day in progress
     const target = habitData.timePerDay ?? 1
     const count = habitData.dayProgress?.[today]?.get ?? 0

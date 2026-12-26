@@ -4,11 +4,11 @@ export function getDateMillis(date: Date): number {
     return d.getTime();
 }
 
-export function getDayStatus(date: number): string {
-    const today = getDateMillis(new Date)
-    const tomorrowDate = new Date(today);
+export function getDayStatus(date: string): string {
+    const today = milliSecToSring(Date.now())
+    const tomorrowDate = new Date()
     tomorrowDate.setDate(tomorrowDate.getDate() + 1)
-    const tomorrow = tomorrowDate.getTime()   
+    const tomorrow = milliSecToSring(tomorrowDate.getTime())
 
     if(today === date) return 'today'
     if(tomorrow === date) return 'tomorrow'
@@ -16,14 +16,13 @@ export function getDayStatus(date: number): string {
 }
 
 // 'today' | 'tomorrow' → that day at 00:00 in ms
-export function startOptionToMillis(id: string): number {
+export function startOptionToDate(id: string): string {
     const d = new Date()
-
+    
     if (id === 'tomorrow') d.setDate(d.getDate() + 1)    
     if (id === 'custom') d.setDate(d.getDate() + 2)
         
-    d.setHours(0, 0, 0, 0)
-    return d.getTime()
+    return milliSecToSring(d.getTime())
 }
 
 export function milliSecToSring(date: number):string {

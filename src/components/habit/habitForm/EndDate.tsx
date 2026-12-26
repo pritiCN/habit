@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { common } from '../../../styles/common'
 import { useApp } from '../../../context/appContext'
@@ -6,11 +6,18 @@ import { styles } from '../../../styles/form.styles'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../../styles/theme'
-import { milliSecToSring } from '../../../utils/date'
 import Toggle from '../../Toggle'
 
 const EndDate = () => {
-    const {openModal, selectedEndDate, setSelectedEndDate} = useApp()
+    const {openModal, selectedEndDate, setSelectedEndDate, selectedStartDate} = useApp()
+    
+
+    useEffect(() => {
+        if(selectedEndDate.status && selectedEndDate.date && (selectedStartDate > selectedEndDate.date)) {
+            setSelectedEndDate({...selectedEndDate, status: false, date: undefined})
+        }
+    }, [selectedStartDate, setSelectedEndDate])
+    
     
     return (
         <View style={[common.panel, styles.fieldGroup]}>
@@ -36,7 +43,7 @@ const EndDate = () => {
                                 {!selectedEndDate.status
                                     ? 'Off'
                                     : selectedEndDate.date
-                                    ? milliSecToSring(selectedEndDate.date)
+                                    ? selectedEndDate.date
                                     : 'Select date'}
                             </Text>
                         </View>

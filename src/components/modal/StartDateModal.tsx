@@ -6,13 +6,16 @@ import { common } from '../../styles/common'
 import { colors } from '../../styles/theme'
 import { useApp } from '../../context/appContext'
 import OptionsRow from '../frequency/OptionsRow'
-import { getDayStatus } from '../../utils/date'
-import CalenderPicker from '../picker/CalenderPicker'
+import { getDayStatus, milliSecToSring } from '../../utils/date'
+import StartEndCalendar from '../picker/StartEndCalendar'
 
 const StartDateModal = () => {
-    const {closeModal, selectedStartDate} = useApp()
+    const {closeModal, selectedStartDate, setSelectedStartDate} = useApp()    
     const dayStatus = getDayStatus(selectedStartDate);
-        
+    const today = milliSecToSring(Date.now())
+    const currentDate = selectedStartDate ?? today
+    const markedDates: Record<string, { selected: boolean; disabled?: boolean }> = {}
+    markedDates[currentDate] = {selected: true}
     return (
         <>
             <View style={[common.buttonRow, common.section]}>
@@ -26,7 +29,14 @@ const StartDateModal = () => {
             </View>
             <OptionsRow optionsData={StartOptions} />
             {
-                dayStatus === 'custom' && <CalenderPicker />
+                dayStatus === 'custom' && (
+                    <StartEndCalendar 
+                        current={currentDate} 
+                        minDate={today}
+                        markedDates={markedDates}
+                        onSelectDate={setSelectedStartDate}
+                    />
+                )
             }
         </>
     )

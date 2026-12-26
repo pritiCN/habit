@@ -6,10 +6,10 @@ import { styles } from '../../../styles/form.styles'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../../styles/theme'
-import { milliSecToSring } from '../../../utils/date'
 
 const StartDate = () => {
     const {selectedStartDate, openModal} = useApp()
+    
     return (
 
         <TouchableOpacity style={[common.panel, styles.fieldGroup]} onPress={() => openModal('StartDateModal')}
@@ -21,7 +21,7 @@ const StartDate = () => {
                 <View style={common.rowMain}>
                     <Text style={[common.label, common.rowTitle]}>Start Date</Text>
                     <Text style={[common.valueText, {marginTop: 4}]}>
-                        {milliSecToSring(selectedStartDate)}
+                        {selectedStartDate}
                     </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

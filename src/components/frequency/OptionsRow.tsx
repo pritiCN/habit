@@ -5,7 +5,7 @@ import { common } from '../../styles/common'
 import { colors } from '../../styles/theme'
 import { useApp } from '../../context/appContext'
 import { OptionType } from '../../constants/frequencyTypeSet'
-import { getDayStatus, startOptionToMillis } from '../../utils/date'
+import { getDayStatus, startOptionToDate } from '../../utils/date'
 
 const OptionsRow = ({optionsData}: {
     optionsData: OptionType[]
@@ -18,7 +18,7 @@ const OptionsRow = ({optionsData}: {
         }
 
         if(modalState.currentModal === 'StartDateModal') {
-            const ms = startOptionToMillis(id)
+            const ms = startOptionToDate(id)
             setSelectedStartDate(ms)
             // an end date before the new start date is no longer valid
             if(selectedEndDate.date && selectedEndDate.date < ms) {

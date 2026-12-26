@@ -6,7 +6,6 @@ import { useApp } from '../../../context/appContext'
 import { FrequencyTypeSet } from '../../../constants/frequencyTypeSet'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../../styles/theme'
-import { milliSecToSring } from '../../../utils/date'
 import { useLabel } from '../../../context/LabelContext'
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { common } from '../../../styles/common'
@@ -18,7 +17,7 @@ const Header = () => {
     const {getColor, setSelectedLabel, selectedLabel} = useApp();
     const habitColor = getColor(currentHabit?.colorId ?? '');
     const frequency = FrequencyTypeSet.find((f) => f.id === currentHabit?.frequency?.type)?.name ?? 'Daily'
-    const startDate = milliSecToSring(currentHabit?.startDate ? currentHabit?.startDate : Date.now());
+    const startDate = currentHabit?.startDate ? currentHabit?.startDate : '';
     const isActive = currentHabit?.active ?? true
     
     if(!currentHabit) return null
@@ -46,7 +45,7 @@ const Header = () => {
                     </View>
                     <View style={styles.metaRow}>
                         <MaterialCommunityIcons name="calendar-month-outline" size={16} color={colors.textMuted} />
-                        <Text style={styles.metaText}>{frequency} · Started {startDate}</Text>
+                        <Text style={styles.metaText}>{`${frequency}${startDate ? ` · Started ${startDate}` : ''}`}</Text>
                     </View>
                     <View style={common.chipWrap}>
                         {

@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { loadHabits, saveHabits } from "../storage/habitStorage";
-import { getDateMillis } from "../utils/date";
+import { getDateMillis, milliSecToSring } from "../utils/date";
 import { HabitType } from "../types/habit";
 import { HabitsSet } from "../constants/habitSet";
 import { useApp } from "./appContext";
@@ -13,7 +13,7 @@ const initialHabits: HabitType[] = HabitsSet;
 type HabitsContextType = {
     storedHabits: HabitType[];
     completeToday: (id: string) => void;
-    isDoneCurrentHabit: (date: Date, completedDate: number[]) => boolean
+    isDoneCurrentHabit: (completedDate: string[]) => boolean
     currentHabit: HabitType | undefined
     setCurrentHabit: (habit:HabitType | undefined) => void
     addHabit: (habit: HabitType) => void;
@@ -50,26 +50,29 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     }, [storedHabits, isLoaded])
 
     const completeToday = (habitId: string) => {
-        const today = getDateMillis(new Date());
+        const today = milliSecToSring(Date.now());
         setStoredHabits((prev) => 
             prev.map((habit) => {
                 if(habit.id !== habitId) return habit
-
+                console.log(habit);
+                
                 const dates = habit.completedDates ?? []
                 const isDone = dates.includes(today)
+                const startDate = habit.startDate ? habit.startDate : today
 
                 return {
                     ...habit,
                     completedDates: isDone
                         ? dates.filter((d) => d !== today)   // un-complete
                         : [...dates, today],                 // complete
+                    startDate
                 }
             })
         )
     }
 
-    const isDoneCurrentHabit = (date: Date, completedDate: number[]) => {
-        const selectedDate = getDateMillis(date)
+    const isDoneCurrentHabit = (completedDate: string[]) => {        
+        const selectedDate = milliSecToSring(Date.now())
         return completedDate.includes(selectedDate) ?? false
     }
 
@@ -117,7 +120,7 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     }
 
     const habitPerDayCount = (step: number, habitId: string) => {
-        const today = getDateMillis(new Date())
+        const today = milliSecToSring(Date.now())
         let reachTarget = false
 
         setStoredHabits((prev) =>
@@ -154,7 +157,7 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
 
     const updateHabitDayProgress = (habit: HabitType) => {
         
-        const today = getDateMillis(new Date())
+        const today = milliSecToSring(Date.now())
         const day = habit.dayProgress?.[today]
         const target = habit.timePerDay ?? 1
         if(day && target !== day?.set) {

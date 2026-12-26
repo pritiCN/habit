@@ -41,3 +41,15 @@ export const typography = {
     color: colors.textMuted,
   },
 };
+
+export const calendarTheme = {
+  calendarBackground: colors.surface,
+  monthTextColor: colors.text,
+  textMonthFontWeight: '700' as const,
+  textSectionTitleColor: colors.textMuted,
+  dayTextColor: colors.text,
+  textDisabledColor: colors.border,
+  todayTextColor: colors.primary,
+  selectedDayBackgroundColor: colors.primary,
+  selectedDayTextColor: colors.onPrimary,
+};

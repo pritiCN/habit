@@ -4,7 +4,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import { colors } from '../../../styles/theme';
 import { styles } from '../../../styles/HabitDetails.styles';
 import { useHabits } from '../../../context/HabitsContext';
-import { getDateMillis, milliSecToSring } from '../../../utils/date';
+import { milliSecToSring } from '../../../utils/date';
 import { useApp } from '../../../context/appContext';
 import { Text, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -19,7 +19,7 @@ const TabActivityCalendar = () => {
     
     console.log(habit);
     habit?.completedDates?.forEach((ms) => {
-        markedDates[milliSecToSring(ms)] = {
+        markedDates[ms] = {
             customStyles: {
                 container: {
                     backgroundColor: `${habitColor}33`,
@@ -67,12 +67,10 @@ const TabActivityCalendar = () => {
                 if(!date) return null;
                 if(state === 'disabled') return null
 
-                const {year, month, day} = date;
-                const timestamp = getDateMillis(new Date(year, month - 1, day));
                 const doneDates = habit?.completedDates
                 const progressDates = habit?.dayProgress ?? {}
-                const hasDone = doneDates?.includes(timestamp)
-                const hasProgress = progressDates[timestamp] ?? false;
+                const hasDone = doneDates?.includes(date.dateString)
+                const hasProgress = progressDates[date.dateString] ?? false;
                 let progressText = '';
                 if(hasProgress && hasProgress.get !== hasProgress.set) {
                     progressText = `${hasProgress.get ?? 0}/${hasProgress.set}`

@@ -5,6 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import { colors } from '../../styles/theme'
 import { useApp } from '../../context/appContext'
 import { useHabits } from '../../context/HabitsContext'
+import { askNotificationPermission } from '../../notifications/reminders'
 
 const useRepeatPress = (action: () => void, delay = 400, interval = 80) => {
     const timeout = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -44,10 +45,11 @@ const TimePicker = () => {
     const minuteUp = useRepeatPress(() => changeMinutes(1))
     const minuteDown = useRepeatPress(() => changeMinutes(-1))
 
-    const handleDone = () => {
+    const handleDone = async () => {
         const hour24 = (hour % 12) + (period === 'PM' ? 12 : 0)
         const time = `${String(hour24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
         const fromEditMenu = modalState.prev === 'EditHabitItemModal'
+        if (fromEditMenu && !(await askNotificationPermission())) return
 
         const updated = {
             ...selectedReminder,

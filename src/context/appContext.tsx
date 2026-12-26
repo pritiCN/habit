@@ -26,8 +26,8 @@ type AppContextType = {
     setSelectedFrequency: (t: FrequecnyType) => void
     selectedReminder: Reminder
     setSelectedReminder: (r: Reminder) => void
-    selectedStartDate: number
-    setSelectedStartDate: (d: number) => void
+    selectedStartDate: string
+    setSelectedStartDate: (d: string) => void
     selectedTimePerDay: number
     setSelectedTimePerDay: (n: number) => void
     selectedEndDate: EndDateType
@@ -45,7 +45,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [selectedLabel, setSelectedLabel] = useState<string[]>([])
     const [selectedFrequency, setSelectedFrequency] = useState<FrequecnyType>({type: 'daily'})
     const [selectedReminder, setSelectedReminder] = useState<Reminder>({status: false})
-    const [selectedStartDate, setSelectedStartDate] = useState(0)
+    const [selectedStartDate, setSelectedStartDate] = useState('')
     const [selectedEndDate, setSelectedEndDate] = useState<EndDateType>({status: false})
     const [selectedTimePerDay, setSelectedTimePerDay] = useState(1)
 

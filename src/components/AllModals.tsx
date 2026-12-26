@@ -11,14 +11,21 @@ import LabelPickerModal from './label/LabelPickerModal'
 import FrequencyPickerModal from './frequency/FrequencyPickerModal'
 import TimePicker from './modal/TimePicker'
 import StartDateModal from './modal/StartDateModal'
-import CalenderPicker from './picker/CalenderPicker'
+import StartEndCalendar from './picker/StartEndCalendar'
+import { milliSecToSring } from '../utils/date'
 
 const AllModals = () => {
   const insets = useSafeAreaInsets()
-  const {closeModal, modalState} = useApp()
-  const close = () => {
-    closeModal()
+  const {closeModal, modalState, selectedEndDate, selectedStartDate, setSelectedEndDate} = useApp()
+  const close = () => closeModal()
+  const today = milliSecToSring(Date.now())
+  const endDate = selectedEndDate.date
+  const minDate = selectedStartDate > today ? selectedStartDate : today
+  const markedDates: Record<string, {selected: boolean}> = {}
+  if(endDate) {
+    markedDates[endDate] = {selected: true}
   }
+  
 
   const {currentModal} = modalState
   return (
@@ -52,7 +59,13 @@ const AllModals = () => {
 
               { currentModal === 'StartDateModal' && <StartDateModal />}
 
-              { currentModal === 'endDateCalenderPicker' && <CalenderPicker />}
+              { currentModal === 'endDateCalenderPicker' && <StartEndCalendar 
+                  current={endDate ?? minDate} 
+                  minDate={minDate} 
+                  markedDates={markedDates}
+                  onSelectDate={(date) => setSelectedEndDate({...selectedEndDate, date})}
+                />
+              }
             </ScrollView>
         </View>
       </View>

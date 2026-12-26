@@ -6,12 +6,12 @@ export type Reminder = {
 export type FrequecnyType = {
     type: string
     days?: string[]
-    dates?: number[]
+    dates?: string[]
 }
 
 export type EndDateType = {
     status: boolean
-    date?: number
+    date?: string
 }
 
 export type DayProgressType = {
@@ -25,14 +25,14 @@ export type HabitType = {
     colorId?: string;
     iconId?: string;
     description?: string;
-    completedDates?: number[]
+    completedDates?: string[]
     labelIds?: string[]
     frequency?: FrequecnyType
     reminder?: Reminder
-    startDate?: number,
+    startDate?: string,
     endDate?: EndDateType,
     timePerDay?: number,
     active?: boolean
-    dayProgress?: Record<number, DayProgressType>  // key is date in millis
+    dayProgress?: Record<string, DayProgressType>  // key is date in millis
 };
 
