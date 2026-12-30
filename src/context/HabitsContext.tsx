@@ -181,12 +181,15 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
         return habit
     }
     
+    // always use the latest saved version, not the copy from when it was opened
+    const latestHabit = storedHabits.find((h) => h.id === currentHabit?.id) ?? currentHabit
+
     return (
         <HabitsContext.Provider value={{
             storedHabits, 
             completeToday,
             isDoneCurrentHabit,
-            currentHabit,
+            currentHabit: latestHabit,
             setCurrentHabit,
             addHabit, 
             updateHabit, 

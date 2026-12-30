@@ -85,6 +85,11 @@ export const common = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.border,
   },
+  // Thin line under a list row; combine with rowBetween/menuItem
+  rowBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
   // Bordered group of menu rows: menuGroup > [menuItem, divider, menuItem, ...]
   menuGroup: {
     borderWidth: 1,

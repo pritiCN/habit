@@ -14,9 +14,8 @@ const DailyProgress = ({date}: {
 }) => {
     const today = getDateMillis(new Date())
     date = date ?? today
-    const {currentHabit, habitPerDayCount, storedHabits} = useHabits()
+    const {currentHabit: habit, habitPerDayCount} = useHabits()
     const {getColor} = useApp()
-    const habit = storedHabits.find((h) => h.id === currentHabit?.id)
     const colorCode = getColor(habit?.colorId ?? '')
     const day = habit?.dayProgress?.[date];
     const get = day?.get ?? 0;

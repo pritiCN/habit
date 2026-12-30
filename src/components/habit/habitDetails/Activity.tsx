@@ -10,10 +10,9 @@ import TabActivityCalendar from './TabActivityCalendar'
 import TabActivityHistory from './TabActivityHistory'
 
 const Activity = () => {
-    const {currentHabit, storedHabits} = useHabits()
+    const {currentHabit: habit} = useHabits()
     const {getColor} = useApp()
     const [activeTab, setActiveTab] = useState('calendar')
-    const habit = storedHabits.find((h) => h.id === currentHabit?.id)
     const habitColor = getColor(habit?.colorId ?? '');
     const tabs = [
         {key: 'calendar', label: 'Calendar', icon: 'calendar-blank-outline'},

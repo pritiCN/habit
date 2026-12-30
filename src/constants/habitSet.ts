@@ -333,6 +333,7 @@ export const HabitsSet: HabitType[] = [
           "get": 6
         }
       },
+      "startDate": '2026-09-23',
       "completedDates": [
         "2026-10-09",
         "2026-10-10",

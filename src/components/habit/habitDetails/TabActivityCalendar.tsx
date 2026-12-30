@@ -11,10 +11,9 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 
 
 const TabActivityCalendar = () => {
-    const {storedHabits, currentHabit} = useHabits()
+    const {currentHabit: habit} = useHabits()
     const {getColor} = useApp()
     const markedDates: Record<string, any> = {}
-    const habit = storedHabits.find((h) => h.id === currentHabit?.id)
     const habitColor = getColor(habit?.colorId ?? '');
     
     console.log(habit);

@@ -2,7 +2,7 @@ import React from 'react'
 import { Text, View } from 'react-native'
 import { useHabits } from '../../../context/HabitsContext';
 import { useApp } from '../../../context/appContext';
-import { getBestStreak, getCompletionRate, getCurrentStreak } from '../../../utils/streak';
+import { getBestStreak, getCompletionRate, getCurrentStreak } from '../../../utils/habitStatus';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { common } from '../../../styles/common';
 import { styles } from '../../../styles/HabitDetails.styles';
@@ -28,9 +28,8 @@ const StatTile = ({icon, color, title, value, caption}: {
 )
 
 const Statistics = () => {
-    const {currentHabit, storedHabits} = useHabits()
+    const {currentHabit: habit} = useHabits()
     const {getColor} = useApp()
-    const habit = storedHabits.find((h) => h.id === currentHabit?.id)
     if(!habit) return null;
     const habitColor = getColor(habit.colorId ?? '')
     const current = getCurrentStreak(habit)
