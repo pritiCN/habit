@@ -80,7 +80,7 @@ function getAllDays(habit: HabitType): string[] {
             habit?.startDate, 
             ...Object.keys(progressDays)
         ])
-    ].filter((d) => typeof(d) === 'string').sort();
+    ].filter((d): d is string => typeof d === 'string' && d <= today).sort();
 }
 
 type StatusType = {
