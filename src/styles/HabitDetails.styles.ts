@@ -204,4 +204,32 @@ export const styles = StyleSheet.create({
   calendarProgressText: {
     fontSize: 10,
   },
+
+  // ----- Vertical bar chart: barChart > barColumn > [barTrack > barFill] + labels -----
+  // Set barFill height (%) and backgroundColor inline
+  barChart: {
+    flexDirection: 'row',
+  },
+  barColumn: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  barTrack: {
+    width: 20,
+    height: 120,
+    borderRadius: radius.sm,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',   // fill from the bottom
+    backgroundColor: colors.inputBackground,
+  },
+  barFill: {
+    width: '100%',
+    borderRadius: radius.sm,
+  },
+  // Soft grey box under the chart; combine with common.tile
+  summaryTile: {
+    backgroundColor: colors.background,
+    borderColor: colors.inputBackground,
+  },
 });

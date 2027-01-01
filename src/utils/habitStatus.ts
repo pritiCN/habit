@@ -7,7 +7,7 @@ const ONE_DAY = 24 * 60 * 60 * 1000   // milliseconds in one day
 const toMillis = (date: string) => new Date(`${date}T00:00:00`).getTime()
 const toNoon = (date: string) => new Date(`${date}T12:00:00`)
 
-const dayBefore = (date: string) => {
+export function dayBefore(date: string, ): string {
     const d = new Date(toMillis(date))
     d.setDate(d.getDate() - 1)
     return milliSecToSring(d.getTime())
@@ -133,4 +133,78 @@ export function getHisrotyData(habit: HabitType): StatusType[] {
             return isScheduled(date, habit.frequency)
         })
         .reverse()   // newest first
+}
+
+export function getWeekDates(date: string): string[] {
+    const days: string[] = []
+    
+    for(let i = 0; i < 7; i++) {
+        days.push(milliSecToSring(toMillis(date) - i * ONE_DAY))
+    }
+
+    return days.reverse()   // oldest first
+}
+
+export function getWeeksBetweenDate(dates: string[]): {start: string, end: string} {
+    const startDate = toNoon(dates[0])
+    const endDate = toNoon(dates[dates.length - 1])
+    return {
+        start: startDate.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+        }),
+        end: endDate.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+        }),
+    }
+}
+
+export function getweekCompletedCount(habit: HabitType, weekDates: string[]): {completed: number, total: number} {
+    const habitHistory = getHisrotyData(habit)
+    const compeletedDays = habitHistory.filter((item) => {
+        return weekDates.includes(item.date) && item.status
+    })
+
+    const totalDays = habitHistory.filter((item) => {
+        return weekDates.includes(item.date)
+    })
+
+    return {
+        completed: compeletedDays.length,
+        total: totalDays.length
+    }
+}
+
+type chartValueType = {
+    label: string, 
+    get: number, 
+    set: number
+}
+
+export function getweekChartData(habit: HabitType, weekDates: string[]): chartValueType[] {
+    
+    return weekDates.map((date) => {
+        const {get, set} = (habit?.dayProgress && habit?.dayProgress[date]) ? habit?.dayProgress[date] : {set: 0, get: 0}
+ 
+        return {
+            label: toNoon(date).toLocaleDateString('en-US', { weekday: 'short' }),
+            get: get ?? 0,
+            set: set ?? 0
+        }
+    })
+}
+
+export function weekCompletionPercentage(charvalue: chartValueType[]) {
+    let totalGet = 0
+    let totalSet = 0
+    
+    charvalue.forEach((item) => {
+        totalGet = totalGet + item.get
+        totalSet = totalSet + item.set
+    })
+
+    if(totalSet === 0) return 0
+    
+    return Math.min(100, Math.round((totalGet/totalSet) * 100))
 }

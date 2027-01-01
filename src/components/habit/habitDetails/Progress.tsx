@@ -7,6 +7,8 @@ import { useApp } from '../../../context/appContext'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { styles } from '../../../styles/HabitDetails.styles'
 import { milliSecToSring } from '../../../utils/date'
+import TabProgressWeek from './TabProgressWeek'
+import { getWeekDates } from '../../../utils/habitStatus'
 
 const Progress = () => {
     const {currentHabit: habit} = useHabits()
@@ -15,23 +17,22 @@ const Progress = () => {
     const habitColor = getColor(habit?.colorId ?? '');
     const today = milliSecToSring(Date.now())
     const showDaily = selectedDate === today || habit?.dayProgress?.[selectedDate] !== undefined
+    const showWeek = getWeekDates(selectedDate).some((date) => habit?.dayProgress?.[date] !== undefined)
 
     useEffect(() => {
         setActiveTab('daily')
     }, [selectedDate])
 
     const tabs = [
-        {key: 'daily', label: 'Daily'},
-        {key: 'week', label: 'Week'},
+        ...(showDaily ? [{key: 'daily', label: 'Daily'}] : []),
+        ...(showWeek ? [{key: 'week', label: 'Week'}] : []),
         {key: 'month', label: 'Month'},
         {key: 'year', label: 'Year'}
     ]
 
     if(!habit) return null
-    if(!showDaily) {
-        tabs.splice(0, 1)
-    }
-    const currentTab = !showDaily && activeTab === 'daily' ? 'week' : activeTab
+    // if the active tab is hidden, open the first visible one
+    const currentTab = tabs.some((tab) => tab.key === activeTab) ? activeTab : tabs[0].key
 
     return (
         <View style={[common.panel]}>
@@ -61,6 +62,7 @@ const Progress = () => {
                 }
             </View>
             {currentTab === 'daily' && <TabProgressDaily />}
+            {currentTab === 'week' && <TabProgressWeek />}
         </View>
     )
 }
