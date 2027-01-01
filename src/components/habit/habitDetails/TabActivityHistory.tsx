@@ -1,16 +1,21 @@
-import React, { useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import React, { useRef, useState } from 'react'
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useHabits } from '../../../context/HabitsContext'
 import { common } from '../../../styles/common'
 import { colors, spacing } from '../../../styles/theme'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { getHisrotyData } from '../../../utils/habitStatus'
+import { useApp } from '../../../context/appContext'
 const loadMoreNumber = 7
 
 const TabActivityHistory = () => {
   const {currentHabit: habit} = useHabits()
+  const {setSelectedDate} = useApp()
   const [pagination, setPagination] = useState<number>(loadMoreNumber)
   const [tab, setTab] = useState<string>('all')
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const contentHeight = useRef(0)
+  const shouldScroll = useRef(false)
   if(!habit) return null;
   const progrssDays = habit?.dayProgress ?? {};
   const tabs = [
@@ -49,6 +54,20 @@ const TabActivityHistory = () => {
         }
       </View>
       <Text style={common.label}>Recent History</Text>
+      <ScrollView
+        ref={scrollRef}
+        style={{ maxHeight: 320 }}
+        contentContainerStyle={{ gap: spacing.sm }}
+        nestedScrollEnabled
+        onContentSizeChange={(_, height) => {
+          if(shouldScroll.current) {
+            // the old content height is where the first new item starts
+            scrollRef.current?.scrollTo({ y: contentHeight.current + spacing.sm, animated: true })
+            shouldScroll.current = false
+          }
+          contentHeight.current = height
+        }}
+      >
       {
         filteredDate.slice(0, pagination).map((item, i) => {
           const date = new Date(`${item.date}T12:00:00`)
@@ -61,13 +80,14 @@ const TabActivityHistory = () => {
           const rowColor = item.status ? '#4caf50' : '#F44336';
           
           return(
-            <View
+            <TouchableOpacity
               key={i}
               style={[
                 common.tile,
                 common.rowBetween,
                 { backgroundColor: `${rowColor}0D`, borderColor: `${rowColor}26` },
               ]}
+              onPress={() => setSelectedDate(item.date)}
             >
               <View style={common.buttonRow}>
                 <Text style={common.label}>{formattedDate}</Text>
@@ -93,15 +113,30 @@ const TabActivityHistory = () => {
                   )
                 }
               </View>
-            </View>
+            </TouchableOpacity>
           )
         })
+      }
+      </ScrollView>
+      {
+        filteredDate.length === 0 && (
+          <Text style={[common.subtitle, { textAlign: 'center', paddingVertical: spacing.md }]}>
+            {
+              tab === 'completed' ? 'No completed days yet. Your first one will show up here.'
+              : tab === 'missed' ? 'No missed days. Keep it up!'
+              : 'No history yet. Your past days will show up here.'
+            }
+          </Text>
+        )
       }
       {
         filteredDate.length > pagination && (
           <TouchableOpacity
             style={[common.buttonOutline, { borderColor: colors.border }]}
-            onPress={() => setPagination((prev) => prev + loadMoreNumber)}
+            onPress={() => {
+              shouldScroll.current = true
+              setPagination((prev) => prev + loadMoreNumber)
+            }}
           >
             <Text style={common.label}>Load More</Text>
             <MaterialCommunityIcons name="chevron-down" color={colors.text} size={20} />

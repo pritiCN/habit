@@ -1,5 +1,5 @@
 import React from 'react'
-import { getDateMillis } from '../../../utils/date'
+import { milliSecToSring } from '../../../utils/date'
 import { useHabits } from '../../../context/HabitsContext'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useApp } from '../../../context/appContext'
@@ -9,30 +9,30 @@ import { common } from '../../../styles/common';
 import { styles } from '../../../styles/HabitDetails.styles';
 import { colors } from '../../../styles/theme';
 
-const DailyProgress = ({date}: {
-    date?: number
-}) => {
-    const today = getDateMillis(new Date())
-    date = date ?? today
+const TabProgressDaily = () => {
+    const {selectedDate} = useApp()
     const {currentHabit: habit, habitPerDayCount} = useHabits()
     const {getColor} = useApp()
-    const colorCode = getColor(habit?.colorId ?? '')
+    const today = milliSecToSring(Date.now())
+    const date = selectedDate ? selectedDate : today
+    const isToday = date === today
     const day = habit?.dayProgress?.[date];
+    const colorCode = getColor(habit?.colorId ?? '')
     const get = day?.get ?? 0;
-    const set = day?.set ?? 1;
+    const set = day?.set ?? habit?.timePerDay ?? 1;
     const percent = set > 0 ? Math.round((get/set) * 100) : 0
     const rest = set - get;
 
-    if(!habit || !day) return null
+    if(!habit || (!day && !isToday)) return null
 
     return (
         <View style={[common.panel, styles.progressCard]}>
-            {/* [icon] Today's Progress */}
+            {/* [icon] Today's Progress / Daily Progress */}
             <View style={common.buttonRow}>
                 <View style={[common.iconSquareSm, {backgroundColor: `${colorCode}1A`}]}>
                     <Feather name="target" color={colorCode} size={20} />
                 </View>
-                <Text style={common.heading}>Today's Progress</Text>
+                <Text style={common.heading}>{isToday ? "Today's Progress" : 'Daily Progress'}</Text>
             </View>
 
             {/* 6 / 8 (75%) ........ [75% Completed] */}
@@ -57,13 +57,15 @@ const DailyProgress = ({date}: {
                 rest !== 0 && (
                     <View style={common.buttonRow}>
                         <Feather name="target" color={colorCode} size={16} />
-                        <Text style={common.subtitle}>{`${rest} more to reach today's goal.`}</Text>
+                        <Text style={common.subtitle}>
+                            {isToday ? `${rest} more to reach today's goal.` : `${rest} short of the goal.`}
+                        </Text>
                     </View>
                 )
             }
 
             {
-                today === date && (
+                isToday && rest > 0 && (
                     <TouchableOpacity
                         style={[common.buttonOutline, { borderColor: colorCode, backgroundColor: `${colorCode}1A` }]}
                         onPress={() => habitPerDayCount(1, habit.id)}
@@ -77,4 +79,4 @@ const DailyProgress = ({date}: {
     )
 }
 
-export default DailyProgress
+export default TabProgressDaily

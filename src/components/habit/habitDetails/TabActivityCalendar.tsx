@@ -6,17 +6,16 @@ import { styles } from '../../../styles/HabitDetails.styles';
 import { useHabits } from '../../../context/HabitsContext';
 import { milliSecToSring } from '../../../utils/date';
 import { useApp } from '../../../context/appContext';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 
 const TabActivityCalendar = () => {
     const {currentHabit: habit} = useHabits()
-    const {getColor} = useApp()
+    const {getColor, selectedDate, setSelectedDate} = useApp()
     const markedDates: Record<string, any> = {}
     const habitColor = getColor(habit?.colorId ?? '');
     
-    console.log(habit);
     habit?.completedDates?.forEach((ms) => {
         markedDates[ms] = {
             customStyles: {
@@ -76,15 +75,19 @@ const TabActivityCalendar = () => {
                 }
                 
                 return (
-                    <View style={[
-                        styles.calendarDay,
-                        hasDone && { backgroundColor: '#4caf5033' },
-                        hasProgress && progressText !== '' && (hasProgress.get ?? 0) > 0 && { backgroundColor: '#ffc10733' }
-                    ]}>
+                    <TouchableOpacity 
+                        style={[
+                            styles.calendarDay,
+                            hasDone && { backgroundColor: '#4caf5033' },
+                            selectedDate === date.dateString && { borderWidth: 1.5, borderColor: habitColor },
+                            hasProgress && progressText !== '' && (hasProgress.get ?? 0) > 0 && { backgroundColor: '#ffc10733' }
+                        ]}
+                        onPress={() => setSelectedDate(date.dateString)}
+                    >
                         <Text>{date.day}</Text>   
                         {hasDone && <MaterialCommunityIcons name="check" color="#4caf50" size={14} />}   
                         {progressText !== '' && <Text style={styles.calendarProgressText}>{progressText}</Text>}                  
-                    </View>
+                    </TouchableOpacity>
                 )
             }}
         />

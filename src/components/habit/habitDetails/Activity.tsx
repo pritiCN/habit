@@ -8,10 +8,11 @@ import { useApp } from '../../../context/appContext'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import TabActivityCalendar from './TabActivityCalendar'
 import TabActivityHistory from './TabActivityHistory'
+import { milliSecToSring } from '../../../utils/date'
 
 const Activity = () => {
     const {currentHabit: habit} = useHabits()
-    const {getColor} = useApp()
+    const {getColor, setSelectedDate} = useApp()
     const [activeTab, setActiveTab] = useState('calendar')
     const habitColor = getColor(habit?.colorId ?? '');
     const tabs = [
@@ -26,7 +27,7 @@ const Activity = () => {
                 </View>
                 <View>
                     <Text style={common.heading}>Activity</Text>
-                    <Text style={common.subtitle}>Track your progress and past performance.</Text>
+                    <Text style={common.subtitle}>See how far you've come, one day at a time.</Text>
                 </View>
             </View>
             <View style={styles.tabBar}>
@@ -38,7 +39,10 @@ const Activity = () => {
                             <TouchableOpacity
                                 key={tab.key}
                                 style={[styles.tab, isActive && styles.tabActive]}
-                                onPress={() => setActiveTab(tab.key)}
+                                onPress={() => {
+                                    setActiveTab(tab.key)
+                                    setSelectedDate(milliSecToSring(Date.now()))
+                                }}
                             >
                                 <MaterialCommunityIcons name={tab.icon} size={18} color={tint} />
                                 <Text style={[styles.tabText, isActive && [styles.tabTextActive, { color: habitColor }]]}>{tab.label}</Text>

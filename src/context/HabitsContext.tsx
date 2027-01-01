@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { loadHabits, saveHabits } from "../storage/habitStorage";
-import { getDateMillis, milliSecToSring } from "../utils/date";
+import { milliSecToSring } from "../utils/date";
 import { HabitType } from "../types/habit";
 import { HabitsSet } from "../constants/habitSet";
 import { useApp } from "./appContext";

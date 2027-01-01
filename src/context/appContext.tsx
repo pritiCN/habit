@@ -1,6 +1,7 @@
 import React, { createContext, ReactNode, useContext, useState } from 'react'
 import { ColorsSet } from '../constants/colorset'
 import { EndDateType, FrequecnyType, Reminder } from '../types/habit'
+import { milliSecToSring } from '../utils/date'
 
 type modalType = {
     currentModal: string
@@ -32,6 +33,8 @@ type AppContextType = {
     setSelectedTimePerDay: (n: number) => void
     selectedEndDate: EndDateType
     setSelectedEndDate: (d: EndDateType) => void
+    selectedDate: string
+    setSelectedDate: (d: string) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -48,6 +51,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [selectedStartDate, setSelectedStartDate] = useState('')
     const [selectedEndDate, setSelectedEndDate] = useState<EndDateType>({status: false})
     const [selectedTimePerDay, setSelectedTimePerDay] = useState(1)
+    const [selectedDate, setSelectedDate] = useState<string>(milliSecToSring(Date.now()))
 
     const getColor = (colorId: string, text?: boolean) => {
         const colorObj = ColorsSet.find((c) => c.id === colorId);
@@ -91,7 +95,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             selectedEndDate,
             setSelectedEndDate,
             selectedTimePerDay,
-            setSelectedTimePerDay
+            setSelectedTimePerDay,
+            selectedDate,
+            setSelectedDate
         }}>
             {children}
         </AppContext.Provider>

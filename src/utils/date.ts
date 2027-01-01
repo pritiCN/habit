@@ -1,9 +1,3 @@
-export function getDateMillis(date: Date): number {
-    const d = new Date(date)
-    d.setHours(0, 0, 0, 0)
-    return d.getTime();
-}
-
 export function getDayStatus(date: string): string {
     const today = milliSecToSring(Date.now())
     const tomorrowDate = new Date()
